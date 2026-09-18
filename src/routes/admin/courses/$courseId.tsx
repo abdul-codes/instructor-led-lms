@@ -5,6 +5,7 @@ import { useCourse } from "@/hooks/useCourses";
 import { useAuth } from "@/auth/useAuth";
 import { useLessons, useCreateLesson, useUpdateLesson, useDeleteLesson } from "@/hooks/useLessons";
 import { useQuizzes, useCreateQuiz, useUpdateQuiz, useDeleteQuiz } from "@/hooks/useQuizzes";
+import { useGenerateQuiz } from "@/hooks/useAi";
 import { FileUpload } from "@/components/shared/FileUpload";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -18,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/u
 import { Field, FieldGroup, FieldLabel, FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, GripVerticalIcon } from "lucide-react";
+import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, GripVerticalIcon, Sparkles } from "lucide-react";
 import type { Course } from "@/api/courses";
 import type { Module } from "@/api/modules";
 import type { Lesson } from "@/api/lessons";
@@ -352,6 +353,7 @@ function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: b
 // --- Quiz Questions Dialog ---
 function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOpenChange: (v: boolean) => void; quiz: Quiz | null }) {
   const updateQuiz = useUpdateQuiz();
+  const generateQuiz = useGenerateQuiz();
   const [questions, setQuestions] = useState<Question[]>(quiz?.questions ?? []);
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [questionType, setQuestionType] = useState<QuestionType>("multiple_choice");
@@ -359,6 +361,12 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
   const [options, setOptions] = useState<string[]>(["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [points, setPoints] = useState(1);
+
+  // AI generation state
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
+  const [aiQuestionCount, setAiQuestionCount] = useState(10);
+  const [aiDifficulty, setAiDifficulty] = useState<"beginner" | "intermediate" | "advanced">("intermediate");
+  const [aiQuestionTypes, setAiQuestionTypes] = useState<string[]>(["multiple_choice", "true_false", "short_answer"]);
 
   function resetForm() {
     setEditingQuestionId(null);
@@ -422,6 +430,35 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
     }
   }
 
+  async function handleGenerateAI() {
+    if (!quiz) return;
+    try {
+      const result = await generateQuiz.mutateAsync({
+        title: quiz.title,
+        moduleId: quiz.module_id,
+        questionCount: aiQuestionCount,
+        questionTypes: aiQuestionTypes,
+        difficulty: aiDifficulty,
+      });
+
+      const newQuestions: Question[] = result.questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        question: q.question,
+        options: q.options,
+        correct_answer: q.correct_answer,
+        points: q.points,
+      }));
+
+      if (await persist([...questions, ...newQuestions])) {
+        toast.success(`Generated ${newQuestions.length} questions`);
+        setAiDialogOpen(false);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "AI generation failed");
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -461,8 +498,64 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
         )}
 
         {questions.length === 0 && (
-          <p className="text-sm text-muted-foreground">No questions yet. Add your first question below.</p>
+          <p className="text-sm text-muted-foreground">No questions yet. Add your first question below, or generate with AI.</p>
         )}
+
+        <div className="flex gap-2 mb-4">
+          <Button variant="outline" size="sm" onClick={() => setAiDialogOpen(true)} disabled={generateQuiz.isPending}>
+            <Sparkles className="size-3 mr-1" />
+            {generateQuiz.isPending ? "Generating..." : "Generate with AI"}
+          </Button>
+        </div>
+
+        {/* AI Generation Options Dialog */}
+        <Dialog open={aiDialogOpen} onOpenChange={setAiDialogOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader><DialogTitle>Generate Quiz with AI</DialogTitle></DialogHeader>
+            <div className="space-y-4">
+              <Field>
+                <FieldLabel>Number of Questions</FieldLabel>
+                <Input type="number" min={1} max={20} value={aiQuestionCount} onChange={(e) => setAiQuestionCount(Number(e.target.value))} />
+              </Field>
+              <Field>
+                <FieldLabel>Difficulty</FieldLabel>
+                <Select value={aiDifficulty} onValueChange={(v) => v && setAiDifficulty(v as "beginner" | "intermediate" | "advanced")}>
+                  <SelectTrigger><span>{aiDifficulty}</span></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="beginner">Beginner</SelectItem>
+                    <SelectItem value="intermediate">Intermediate</SelectItem>
+                    <SelectItem value="advanced">Advanced</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Question Types</FieldLabel>
+                <div className="flex flex-wrap gap-2">
+                  {(["multiple_choice", "true_false", "short_answer", "fill_in_blank"] as const).map((type) => (
+                    <label key={type} className="flex items-center gap-1 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={aiQuestionTypes.includes(type)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setAiQuestionTypes([...aiQuestionTypes, type]);
+                          } else {
+                            setAiQuestionTypes(aiQuestionTypes.filter((t) => t !== type));
+                          }
+                        }}
+                        disabled={aiQuestionTypes.length === 1 && aiQuestionTypes.includes(type)}
+                      />
+                      {type.replace(/_/g, " ")}
+                    </label>
+                  ))}
+                </div>
+              </Field>
+              <Button onClick={handleGenerateAI} disabled={generateQuiz.isPending || aiQuestionTypes.length === 0} className="w-full">
+                {generateQuiz.isPending ? "Generating..." : "Generate Questions"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <div className="border-t pt-4 space-y-3">
           <p className="text-sm font-medium">{editingQuestionId ? "Edit Question" : "Add Question"}</p>
