@@ -14,7 +14,7 @@ export function useCreateMaterial() {
   return useMutation({
     mutationFn: createMaterial,
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["materials", variables.class_id] });
+      queryClient.invalidateQueries({ queryKey: ["materials", variables.classId] });
     },
   });
 }

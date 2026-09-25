@@ -14,7 +14,7 @@ export function useCreateModule() {
   return useMutation({
     mutationFn: createModule,
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["modules", variables.course_id] });
+      queryClient.invalidateQueries({ queryKey: ["modules", variables.courseId] });
     },
   });
 }

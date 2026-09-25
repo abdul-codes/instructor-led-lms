@@ -1,52 +1,60 @@
-import { supabase } from "../lib/supabase";
+import { z } from "zod";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
-export type CourseMaterial = {
-  id: string;
-  class_id: string;
-  week_number: number;
-  title: string;
-  file_url: string;
-  material_type: "pdf" | "video" | "slide" | "document" | "link";
-  uploaded_by: string;
-  uploaded_at: string;
-};
+export const CourseMaterialSchema = z.object({
+  id: z.string(),
+  classId: z.string(),
+  weekNumber: z.number(),
+  title: z.string(),
+  fileUrl: z.string(),
+  materialType: z.enum(["pdf", "video", "slide", "document", "link"]),
+  uploadedBy: z.string(),
+  uploadedAt: z.string(),
+});
+
+export type CourseMaterial = z.infer<typeof CourseMaterialSchema>;
+
+function toCourseMaterial(raw: Record<string, unknown>): CourseMaterial {
+  return CourseMaterialSchema.parse(raw);
+}
 
 export async function getMaterialsByClass(classId: string): Promise<CourseMaterial[]> {
-  const { data, error } = await supabase
-    .from("course_materials")
-    .select("*")
-    .eq("class_id", classId)
-    .order("week_number")
-    .order("uploaded_at");
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/classes/${classId}/materials`, toCourseMaterial);
 }
 
 export async function getMaterialsByClassAndWeek(classId: string, weekNumber: number): Promise<CourseMaterial[]> {
-  const { data, error } = await supabase
-    .from("course_materials")
-    .select("*")
-    .eq("class_id", classId)
-    .eq("week_number", weekNumber)
-    .order("uploaded_at");
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/classes/${classId}/materials/week/${weekNumber}`, toCourseMaterial);
 }
 
-export async function createMaterial(material: Omit<CourseMaterial, "id" | "uploaded_at">): Promise<CourseMaterial> {
-  const { data, error } = await supabase.from("course_materials").insert(material).select().single();
-  if (error) throw error;
-  return data;
+export async function createMaterial(material: Omit<CourseMaterial, "id" | "uploadedAt">): Promise<CourseMaterial> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/classes/${material.classId}/materials`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        weekNumber: material.weekNumber,
+        title: material.title,
+        fileUrl: material.fileUrl,
+        materialType: material.materialType,
+      }),
+    },
+  );
+  return toCourseMaterial(data);
 }
 
 export async function deleteMaterial(id: string): Promise<void> {
-  const { error } = await supabase.from("course_materials").delete().eq("id", id);
-  if (error) throw error;
+  await apiFetch(`/api/materials/${id}`, { method: "DELETE" });
 }
 
-export async function uploadFile(bucket: string, path: string, file: File): Promise<string> {
-  const { error } = await supabase.storage.from(bucket).upload(path, file);
-  if (error) throw error;
-  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-  return data.publicUrl;
+export async function uploadFile(_bucket: string, _path: string, file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const data = await apiFetch<{ url: string }>("/api/uploads", {
+    method: "POST",
+    body: formData,
+    headers: {},
+  });
+
+  return data.url;
 }

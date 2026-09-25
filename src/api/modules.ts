@@ -1,48 +1,65 @@
-import { supabase } from "../lib/supabase";
+import { z } from "zod";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
-export type Module = {
-  id: string;
-  course_id: string;
-  title: string;
-  description: string | null;
-  sequence_order: number;
-  created_at: string;
-};
+export const ModuleSchema = z.object({
+  id: z.string(),
+  courseId: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  sequenceOrder: z.number(),
+  createdAt: z.string(),
+});
+
+export type Module = z.infer<typeof ModuleSchema>;
+
+function toModule(raw: Record<string, unknown>): Module {
+  return ModuleSchema.parse(raw);
+}
 
 export async function getModulesByCourse(courseId: string): Promise<Module[]> {
-  const { data, error } = await supabase
-    .from("modules")
-    .select("*")
-    .eq("course_id", courseId)
-    .order("sequence_order");
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/courses/${courseId}/modules`, toModule);
 }
 
 export async function getModuleById(id: string): Promise<Module> {
-  const { data, error } = await supabase.from("modules").select("*").eq("id", id).single();
-  if (error) throw error;
-  return data;
+  const data = await apiFetch<Record<string, unknown>>(`/api/modules/${id}`);
+  return toModule(data);
 }
 
-export async function createModule(module: Omit<Module, "id" | "created_at">): Promise<Module> {
-  const { data, error } = await supabase.from("modules").insert(module).select().single();
-  if (error) throw error;
-  return data;
+export async function createModule(module: Omit<Module, "id" | "createdAt">): Promise<Module> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/courses/${module.courseId}/modules`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        title: module.title,
+        description: module.description,
+        sequenceOrder: module.sequenceOrder,
+      }),
+    },
+  );
+  return toModule(data);
 }
 
-export async function updateModule(id: string, module: Partial<Omit<Module, "id" | "created_at">>): Promise<Module> {
-  const { data, error } = await supabase.from("modules").update(module).eq("id", id).select().single();
-  if (error) throw error;
-  return data;
+export async function updateModule(id: string, module: Partial<Omit<Module, "id" | "createdAt">>): Promise<Module> {
+  const body: Record<string, unknown> = {};
+  if (module.title !== undefined) body.title = module.title;
+  if (module.description !== undefined) body.description = module.description;
+  if (module.sequenceOrder !== undefined) body.sequenceOrder = module.sequenceOrder;
+
+  const data = await apiFetch<Record<string, unknown>>(`/api/modules/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+  return toModule(data);
 }
 
 export async function deleteModule(id: string): Promise<void> {
-  const { error } = await supabase.from("modules").delete().eq("id", id);
-  if (error) throw error;
+  await apiFetch(`/api/modules/${id}`, { method: "DELETE" });
 }
 
-export async function reorderModules(modules: { id: string; sequence_order: number }[]): Promise<void> {
-  const { error } = await supabase.from("modules").upsert(modules);
-  if (error) throw error;
+export async function reorderModules(modules: { id: string; sequenceOrder: number }[]): Promise<void> {
+  await apiFetch("/api/modules/reorder/all", {
+    method: "PUT",
+    body: JSON.stringify({ modules }),
+  });
 }

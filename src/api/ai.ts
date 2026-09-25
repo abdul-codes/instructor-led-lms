@@ -13,7 +13,7 @@ export interface GeneratedQuestion {
   type: "multiple_choice" | "short_answer" | "true_false" | "fill_in_blank";
   question: string;
   options?: string[];
-  correct_answer: string;
+  correctAnswer: string;
   points: number;
 }
 
@@ -37,5 +37,15 @@ export async function generateQuizQuestions(
     throw new Error(error.error || error.details || "Failed to generate questions");
   }
 
-  return res.json();
+  const data = await res.json();
+  return {
+    questions: data.questions.map((q: any) => ({
+      id: q.id,
+      type: q.type,
+      question: q.question,
+      options: q.options,
+      correctAnswer: q.correct_answer,
+      points: q.points,
+    })),
+  };
 }

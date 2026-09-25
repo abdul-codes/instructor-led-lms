@@ -66,7 +66,7 @@ function AdminDashboard() {
     <div className="space-y-8">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">
-          Welcome back, {profile?.full_name?.split(" ")[0] ?? "Admin"}
+          Welcome back, {profile?.fullName?.split(" ")[0] ?? "Admin"}
         </h1>
         <p className="text-sm text-muted-foreground">
           Here&apos;s an overview of your learning management system.

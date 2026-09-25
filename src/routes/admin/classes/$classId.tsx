@@ -29,11 +29,11 @@ function AdminClassDetailPage() {
   const { data: modules = [] } = useModules(undefined);
 
   const classItem = classes.find((c) => c.id === classId);
-  const course = classItem ? courses.find((c) => c.id === classItem.course_id) : null;
-  const center = classItem ? centers.find((c) => c.id === classItem.center_id) : null;
-  const instructor = classItem ? allProfiles.find((p) => p.id === classItem.instructor_id) : null;
-  const classEnrollments = enrollments.filter((e) => e.class_id === classId);
-  const classModules = course ? modules.filter((m) => m.course_id === course.id) : [];
+  const course = classItem ? courses.find((c) => c.id === classItem.courseId) : null;
+  const center = classItem ? centers.find((c) => c.id === classItem.centerId) : null;
+  const instructor = classItem ? allProfiles.find((p) => p.id === classItem.instructorId) : null;
+  const classEnrollments = enrollments.filter((e) => e.classId === classId);
+  const classModules = course ? modules.filter((m) => m.courseId === course.id) : [];
 
   if (classesLoading) {
     return <div className="flex justify-center py-12"><Spinner className="size-6" /></div>;
@@ -46,12 +46,12 @@ function AdminClassDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={classItem.class_name}
+        title={classItem.className}
         description={`${course?.title ?? "Unknown Course"} • ${center?.name ?? "Unknown Center"}`}
         breadcrumbs={[
           { label: "Dashboard", href: "/admin" },
           { label: "Classes", href: "/admin/classes" },
-          { label: classItem.class_name },
+          { label: classItem.className },
         ]}
         action={
           <Button variant="outline" render={<Link to="/admin/classes" />}>
@@ -122,7 +122,7 @@ function AdminClassDetailPage() {
                       <div>
                         <p className="text-sm font-medium">Start Date</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(classItem.start_date).toLocaleDateString("en-US", {
+                          {new Date(classItem.startDate).toLocaleDateString("en-US", {
                             weekday: "long",
                             year: "numeric",
                             month: "long",
@@ -135,7 +135,7 @@ function AdminClassDetailPage() {
                       <Clock className="size-4 text-muted-foreground" />
                       <div>
                         <p className="text-sm font-medium">Duration</p>
-                        <p className="text-xs text-muted-foreground">{course?.duration_weeks ?? "—"} weeks</p>
+                        <p className="text-xs text-muted-foreground">{course?.durationWeeks ?? "—"} weeks</p>
                       </div>
                     </div>
                   </div>
@@ -146,11 +146,11 @@ function AdminClassDetailPage() {
                     <div className="flex items-center gap-3">
                       <Avatar className="size-8">
                         <AvatarFallback className="text-xs">
-                          {instructor?.full_name?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                          {instructor?.fullName?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <p className="text-sm font-medium">{instructor?.full_name ?? "—"}</p>
+                        <p className="text-sm font-medium">{instructor?.fullName ?? "—"}</p>
                         <p className="text-xs text-muted-foreground">Instructor</p>
                       </div>
                     </div>
@@ -188,17 +188,17 @@ function AdminClassDetailPage() {
                 <ScrollArea className="max-h-96">
                   <div className="space-y-2">
                     {classEnrollments.map((enrollment) => {
-                      const student = allProfiles.find((p) => p.id === enrollment.student_id);
+                      const student = allProfiles.find((p) => p.id === enrollment.studentId);
                       return (
                         <div key={enrollment.id} className="flex items-center justify-between p-3 rounded-lg border">
                           <div className="flex items-center gap-3">
                             <Avatar className="size-8">
                               <AvatarFallback className="text-xs">
-                                {student?.full_name?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                                {student?.fullName?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="text-sm font-medium">{student?.full_name ?? "Unknown"}</p>
+                              <p className="text-sm font-medium">{student?.fullName ?? "Unknown"}</p>
                               <p className="text-xs text-muted-foreground">{student?.email ?? ""}</p>
                             </div>
                           </div>

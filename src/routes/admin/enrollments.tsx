@@ -62,7 +62,7 @@ function formatDate(value: string): string {
 
 // --- Edit Enrollment Dialog (change class / status, student is fixed) ---
 const editSchema = z.object({
-  class_id: z.string().min(1, "Class is required"),
+  classId: z.string().min(1, "Class is required"),
   status: z.enum(["active", "dropped", "completed"]),
 });
 
@@ -85,10 +85,10 @@ function EditEnrollmentForm({
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof editSchema>>({
     resolver: zodResolver(editSchema),
-    defaultValues: { class_id: enrollment.class_id, status: enrollment.status },
+    defaultValues: { classId: enrollment.classId, status: enrollment.status },
   });
 
-  const classValue = useWatch({ control, name: "class_id" });
+  const classValue = useWatch({ control, name: "classId" });
   const statusValue = useWatch({ control, name: "status" });
 
   async function onSubmit(values: z.infer<typeof editSchema>) {
@@ -108,21 +108,21 @@ function EditEnrollmentForm({
           <p className="text-xs text-muted-foreground">Student</p>
           <p className="text-sm font-medium">{studentLabel}</p>
         </div>
-        <Field data-invalid={!!errors.class_id}>
+        <Field data-invalid={!!errors.classId}>
           <FieldLabel>Class</FieldLabel>
-          <Select value={classValue} onValueChange={(v) => v && setValue("class_id", v)}>
-            <SelectTrigger aria-invalid={!!errors.class_id}>
+          <Select value={classValue} onValueChange={(v) => v && setValue("classId", v)}>
+            <SelectTrigger aria-invalid={!!errors.classId}>
               <span className={cn(!classValue && "text-muted-foreground")}>
-                {classValue ? classes.find((c) => c.id === classValue)?.class_name ?? "Select class" : "Select class"}
+                {classValue ? classes.find((c) => c.id === classValue)?.className ?? "Select class" : "Select class"}
               </span>
             </SelectTrigger>
             <SelectContent>
               {classes.map((cls) => (
-                <SelectItem key={cls.id} value={cls.id}>{cls.class_name}</SelectItem>
+                <SelectItem key={cls.id} value={cls.id}>{cls.className}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <FieldError errors={errors.class_id ? [errors.class_id] : []} />
+          <FieldError errors={errors.classId ? [errors.classId] : []} />
         </Field>
         <Field data-invalid={!!errors.status}>
           <FieldLabel>Status</FieldLabel>
@@ -165,14 +165,14 @@ function EnrollmentsPage() {
 
   const rows = useMemo<EnrollmentRow[]>(() => {
     return enrollments.map((e) => {
-      const student = profileById.get(e.student_id);
-      const cls = classById.get(e.class_id);
-      const course = cls ? courseById.get(cls.course_id) : undefined;
+      const student = profileById.get(e.studentId);
+      const cls = classById.get(e.classId);
+      const course = cls ? courseById.get(cls.courseId) : undefined;
       return {
         ...e,
-        studentName: student?.full_name ?? "Unknown",
+        studentName: student?.fullName ?? "Unknown",
         studentEmail: student?.email ?? "",
-        className: cls?.class_name ?? "—",
+        className: cls?.className ?? "—",
         courseName: course?.title ?? "—",
       };
     });
@@ -226,7 +226,7 @@ function EnrollmentsPage() {
       render: (row) => (
         <Link
           to="/admin/classes/$classId"
-          params={{ classId: row.class_id }}
+          params={{ classId: row.classId }}
           className="font-medium hover:underline"
         >
           {row.className}
@@ -240,9 +240,9 @@ function EnrollmentsPage() {
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      key: "enrolled_at",
+      key: "enrolledAt",
       header: "Enrolled",
-      render: (row) => <span className="text-muted-foreground">{formatDate(row.enrolled_at)}</span>,
+      render: (row) => <span className="text-muted-foreground">{formatDate(row.enrolledAt)}</span>,
     },
     {
       key: "actions",

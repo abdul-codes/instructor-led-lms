@@ -164,10 +164,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuTrigger render={<SidebarMenuButton />}>
                     <Avatar className="size-6">
                       <AvatarFallback className="text-xs">
-                        {profile ? getInitials(profile.full_name) : "?"}
+                        {profile ? getInitials(profile.fullName) : "?"}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="truncate">{profile?.full_name ?? "User"}</span>
+                    <span className="truncate">{profile?.fullName ?? "User"}</span>
                     <ChevronUp className="ml-auto size-4" />
                   </DropdownMenuTrigger>
                 <DropdownMenuContent side="top" className="w-[--radix-dropdown-menu-trigger-width]">

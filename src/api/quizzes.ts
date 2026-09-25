@@ -1,59 +1,67 @@
-import { supabase } from "../lib/supabase";
+import { z } from "zod";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
 export type QuestionType = "multiple_choice" | "short_answer" | "true_false" | "fill_in_blank";
 
-export type Question = {
-  id: string;
-  type: QuestionType;
-  question: string;
-  options?: string[];
-  correct_answer: string;
-  points: number;
-};
+export const QuestionSchema = z.object({
+  id: z.string(),
+  type: z.enum(["multiple_choice", "short_answer", "true_false", "fill_in_blank"]),
+  question: z.string(),
+  options: z.array(z.string()).optional(),
+  correct_answer: z.string(),
+  points: z.number(),
+});
 
-export type Quiz = {
-  id: string;
-  module_id: string;
-  title: string;
-  questions: Question[];
-  passing_score: number;
-  time_limit: number | null;
-  due_date: string | null;
-  created_by: string;
-  created_at: string;
-};
+export type Question = z.infer<typeof QuestionSchema>;
+
+export const QuizSchema = z.object({
+  id: z.string(),
+  moduleId: z.string(),
+  title: z.string(),
+  questions: z.array(QuestionSchema),
+  passingScore: z.number(),
+  timeLimit: z.number().nullable(),
+  dueDate: z.string().nullable(),
+  createdBy: z.string(),
+  createdAt: z.string(),
+});
+
+export type Quiz = z.infer<typeof QuizSchema>;
+
+function toQuiz(raw: Record<string, unknown>): Quiz {
+  return QuizSchema.parse(raw);
+}
 
 export async function getQuizzesByModule(moduleId: string): Promise<Quiz[]> {
-  const { data, error } = await supabase
-    .from("quizzes")
-    .select("*")
-    .eq("module_id", moduleId)
-    .order("created_at");
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/modules/${moduleId}/quizzes`, toQuiz);
 }
 
 export async function getQuizById(id: string): Promise<Quiz> {
-  const { data, error } = await supabase.from("quizzes").select("*").eq("id", id).single();
-  if (error) throw error;
-  return data;
+  const data = await apiFetch<Record<string, unknown>>(`/api/quizzes/${id}`);
+  return toQuiz(data);
 }
 
-export async function createQuiz(quiz: Omit<Quiz, "id" | "created_at">): Promise<Quiz> {
-  const { data, error } = await supabase.from("quizzes").insert(quiz).select().single();
-  if (error) throw error;
-  return data;
+export async function createQuiz(quiz: Omit<Quiz, "id" | "createdAt">): Promise<Quiz> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/modules/${quiz.moduleId}/quizzes`,
+    {
+      method: "POST",
+      body: JSON.stringify(quiz),
+    },
+  );
+  return toQuiz(data);
 }
 
-export async function updateQuiz(id: string, quiz: Partial<Omit<Quiz, "id" | "created_at">>): Promise<Quiz> {
-  const { data, error } = await supabase.from("quizzes").update(quiz).eq("id", id).select().single();
-  if (error) throw error;
-  return data;
+export async function updateQuiz(id: string, quiz: Partial<Omit<Quiz, "id" | "createdAt">>): Promise<Quiz> {
+  const data = await apiFetch<Record<string, unknown>>(`/api/quizzes/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(quiz),
+  });
+  return toQuiz(data);
 }
 
 export async function deleteQuiz(id: string): Promise<void> {
-  const { error } = await supabase.from("quizzes").delete().eq("id", id);
-  if (error) throw error;
+  await apiFetch(`/api/quizzes/${id}`, { method: "DELETE" });
 }
 
 export function gradeQuiz(quiz: Quiz, answers: Record<string, string>): number {

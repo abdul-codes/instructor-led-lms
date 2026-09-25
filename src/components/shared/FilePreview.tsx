@@ -440,15 +440,15 @@ export function FileActions({
 // --- Full lesson content renderer ---
 
 export type LessonContent = {
-  content_type: string;
-  content_url: string | null;
-  content_body: string | null;
+  contentType: string;
+  contentUrl: string | null;
+  contentBody: string | null;
   title: string;
 };
 
 export function LessonContentViewer({ lesson }: { lesson: LessonContent }) {
-  const kind = getPreviewKind(lesson.content_type, lesson.content_url, !!lesson.content_body);
-  const url = lesson.content_url ?? "";
+  const kind = getPreviewKind(lesson.contentType, lesson.contentUrl, !!lesson.contentBody);
+  const url = lesson.contentUrl ?? "";
   const fileName = url ? getFileName(url) : "";
   const ext = url ? getFileExtension(url) : "";
 
@@ -456,7 +456,7 @@ export function LessonContentViewer({ lesson }: { lesson: LessonContent }) {
     case "text":
       return (
         <div className="prose prose-sm max-w-none whitespace-pre-wrap">
-          {lesson.content_body}
+          {lesson.contentBody}
         </div>
       );
     case "video":

@@ -2,9 +2,9 @@ import { createContext } from 'react'
 
 type Profile = {
   id: string
-  full_name: string
+  fullName: string
   role: 'admin' | 'instructor' | 'student'
-  center_id: string
+  centerId: string
   status: string
 }
 

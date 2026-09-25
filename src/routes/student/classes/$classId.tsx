@@ -49,10 +49,10 @@ function StudentClassPage() {
   const { data: courses = [] } = useCourses();
 
   const classItem = classes.find((c) => c.id === classId);
-  const course = classItem ? courses.find((c) => c.id === classItem.course_id) : null;
+  const course = classItem ? courses.find((c) => c.id === classItem.courseId) : null;
 
-  const currentWeek = classItem ? getCurrentWeek(classItem.start_date) : 1;
-  const totalWeeks = course?.duration_weeks ?? 1;
+  const currentWeek = classItem ? getCurrentWeek(classItem.startDate) : 1;
+  const totalWeeks = course?.durationWeeks ?? 1;
 
   const { data: courseModules = [], isLoading: modulesDataLoading } = useModules(course?.id);
   const { data: materials = [] } = useMaterials(classId);
@@ -60,16 +60,16 @@ function StudentClassPage() {
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
 
-  const weekMaterials = materials.filter((m) => m.week_number === selectedWeek);
+  const weekMaterials = materials.filter((m) => m.weekNumber === selectedWeek);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={classItem?.class_name ?? "Class"}
-        description={course ? `${course.title} • ${course.duration_weeks} weeks` : ""}
+        title={classItem?.className ?? "Class"}
+        description={course ? `${course.title} • ${course.durationWeeks} weeks` : ""}
         breadcrumbs={[
           { label: "My Classes", href: "/student" },
-          { label: classItem?.class_name ?? "Class" },
+          { label: classItem?.className ?? "Class" },
         ]}
         action={
           <Button variant="outline" render={<Link to="/student" />}>
@@ -104,10 +104,10 @@ function StudentClassPage() {
                       </div>
                       <div>
                         <p className="text-sm font-medium">{mat.title}</p>
-                        <p className="text-xs text-muted-foreground capitalize">{mat.material_type}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{mat.materialType}</p>
                       </div>
                     </div>
-                    <a href={mat.file_url} target="_blank" rel="noopener noreferrer">
+                    <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer">
                       <Button variant="ghost" size="sm">
                         <Download className="size-3 mr-1" /> Download
                       </Button>
@@ -219,7 +219,7 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
         <CollapsibleContent>
           <CardContent className="space-y-2 pt-0 pb-4">
             {lessons.map((lesson: any) => {
-              const isUnlocked = lesson.week_number <= currentWeek;
+              const isUnlocked = lesson.weekNumber <= currentWeek;
               return (
                 <button
                   key={lesson.id}
@@ -233,17 +233,17 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
                   {isUnlocked ? <CheckCircle className="size-4 text-emerald-500 shrink-0" /> : <Lock className="size-4 text-muted-foreground shrink-0" />}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">{lesson.title}</p>
-                    <p className="text-xs text-muted-foreground">Week {lesson.week_number}</p>
+                    <p className="text-xs text-muted-foreground">Week {lesson.weekNumber}</p>
                   </div>
-                  <Badge variant="outline" className="text-xs shrink-0 capitalize">{lesson.content_type}</Badge>
-                  {isUnlocked && lesson.content_url && lesson.content_type !== "link" && (
-                    <QuickDownloadButton url={lesson.content_url} />
+                  <Badge variant="outline" className="text-xs shrink-0 capitalize">{lesson.contentType}</Badge>
+                  {isUnlocked && lesson.contentUrl && lesson.contentType !== "link" && (
+                    <QuickDownloadButton url={lesson.contentUrl} />
                   )}
                 </button>
               );
             })}
             {quizzes.map((quiz: Quiz) => {
-              const isUnlocked = lessons.some((l: any) => l.week_number <= currentWeek);
+              const isUnlocked = lessons.some((l: any) => l.weekNumber <= currentWeek);
               return (
                 <button
                   key={quiz.id}
@@ -257,7 +257,7 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
                   <Circle className="size-4 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">{quiz.title}</p>
-                    <p className="text-xs text-muted-foreground">{quiz.questions.length} questions • {quiz.passing_score}% to pass{quiz.time_limit != null && ` • ${quiz.time_limit} min`}</p>
+                    <p className="text-xs text-muted-foreground">{quiz.questions.length} questions • {quiz.passingScore}% to pass{quiz.timeLimit != null && ` • ${quiz.timeLimit} min`}</p>
                   </div>
                   <Badge variant="default" className="text-xs shrink-0">Quiz</Badge>
                 </button>
@@ -273,9 +273,9 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
 function LessonViewer({ lesson, open, onOpenChange }: { lesson: any; open: boolean; onOpenChange: (v: boolean) => void }) {
   if (!lesson) return null;
 
-  const kind = getPreviewKind(lesson.content_type, lesson.content_url, !!lesson.content_body);
-  const ext = lesson.content_url ? getFileExtension(lesson.content_url) : "";
-  const language = lesson.content_url ? getPreviewLanguage(lesson.content_url) : null;
+  const kind = getPreviewKind(lesson.contentType, lesson.contentUrl, !!lesson.contentBody);
+  const ext = lesson.contentUrl ? getFileExtension(lesson.contentUrl) : "";
+  const language = lesson.contentUrl ? getPreviewLanguage(lesson.contentUrl) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -283,8 +283,8 @@ function LessonViewer({ lesson, open, onOpenChange }: { lesson: any; open: boole
         <DialogHeader>
           <DialogTitle>{lesson.title}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <Badge variant="outline" className="text-xs">Week {lesson.week_number}</Badge>
-            <Badge variant="secondary" className="text-xs capitalize">{lesson.content_type}</Badge>
+            <Badge variant="outline" className="text-xs">Week {lesson.weekNumber}</Badge>
+            <Badge variant="secondary" className="text-xs capitalize">{lesson.contentType}</Badge>
             {(kind === "code" || kind === "plain" || kind === "download") && ext && (
               <Badge variant="outline" className="text-xs uppercase">{ext}</Badge>
             )}
@@ -296,11 +296,11 @@ function LessonViewer({ lesson, open, onOpenChange }: { lesson: any; open: boole
 
         <div className="mt-4 space-y-4">
           <LessonContentViewer lesson={lesson} />
-          {lesson.content_url && kind !== "link" && kind !== "empty" && (
+          {lesson.contentUrl && kind !== "link" && kind !== "empty" && (
             <div className="sticky bottom-0 border-t bg-popover pt-4 pb-1">
               <FileActions
-                url={lesson.content_url}
-                fileName={getFileName(lesson.content_url)}
+                url={lesson.contentUrl}
+                fileName={getFileName(lesson.contentUrl)}
                 primary={kind === "download"}
               />
             </div>
@@ -324,7 +324,7 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
 
   const quizId = quiz?.id;
-  const quizTimeLimit = quiz?.time_limit;
+  const quizTimeLimit = quiz?.timeLimit;
 
   useEffect(() => {
     setSecondsLeft(quizTimeLimit != null ? quizTimeLimit * 60 : null);
@@ -357,7 +357,7 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
 
   if (!quiz) return null;
 
-  const passed = score !== null && score >= quiz.passing_score;
+  const passed = score !== null && score >= quiz.passingScore;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -365,14 +365,14 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
         <DialogHeader>
           <DialogTitle>{quiz.title}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted-foreground">{quiz.questions.length} questions • {quiz.passing_score}% to pass</p>
-            {quiz.time_limit != null && !submitted && secondsLeft !== null && (
+            <p className="text-sm text-muted-foreground">{quiz.questions.length} questions • {quiz.passingScore}% to pass</p>
+            {quiz.timeLimit != null && !submitted && secondsLeft !== null && (
               <Badge variant={secondsLeft < 60 ? "destructive" : "secondary"} className="text-xs tabular-nums">
                 <Timer className="size-3" /> {formatCountdown(secondsLeft)} left
               </Badge>
             )}
-            {quiz.due_date && (
-              <Badge variant="outline" className="text-xs">Due {quiz.due_date.slice(0, 10)}</Badge>
+            {quiz.dueDate && (
+              <Badge variant="outline" className="text-xs">Due {quiz.dueDate.slice(0, 10)}</Badge>
             )}
           </div>
         </DialogHeader>
@@ -385,14 +385,14 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
                 <p className={cn("text-sm mt-1", passed ? "text-emerald-600" : "text-destructive")}>
                   {passed ? "You passed!" : "Not quite — try again"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">Passing: {quiz.passing_score}%</p>
+                <p className="text-xs text-muted-foreground mt-1">Passing: {quiz.passingScore}%</p>
               </CardContent>
             </Card>
 
             <div className="space-y-3">
               {quiz.questions.map((q, i) => {
                 const userAnswer = answers[q.id] ?? "";
-                const isCorrect = userAnswer.trim().toLowerCase() === q.correct_answer.trim().toLowerCase();
+                const isCorrect = userAnswer.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
                 return (
                   <div key={q.id} className={cn("border rounded-lg p-3", isCorrect ? "border-emerald-500/50" : "border-destructive/50")}>
                     <div className="flex items-center gap-2 mb-1">
@@ -406,7 +406,7 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
                     </div>
                     <p className="text-sm">{q.question}</p>
                     {!isCorrect && (
-                      <p className="text-xs text-muted-foreground mt-1">Correct answer: {q.correct_answer}</p>
+                      <p className="text-xs text-muted-foreground mt-1">Correct answer: {q.correctAnswer}</p>
                     )}
                   </div>
                 );

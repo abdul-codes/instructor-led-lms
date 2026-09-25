@@ -29,7 +29,7 @@ function ClassesPage() {
 
   const columns: Column<Class>[] = [
     {
-      key: "class_name",
+      key: "className",
       header: "Class Name",
       render: (row) => (
         <Link
@@ -37,11 +37,11 @@ function ClassesPage() {
           params={{ classId: row.id }}
           className="font-medium text-foreground hover:underline"
         >
-          {row.class_name}
+          {row.className}
         </Link>
       ),
     },
-    { key: "start_date", header: "Start Date", render: (row) => new Date(row.start_date).toLocaleDateString() },
+    { key: "startDate", header: "Start Date", render: (row) => new Date(row.startDate).toLocaleDateString() },
     { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
@@ -86,7 +86,7 @@ function ClassesPage() {
         emptyIcon={<GraduationCap className="size-10 text-muted-foreground/30" />}
         showNumber
         searchPlaceholder="Search classes..."
-        searchKeys={["class_name"]}
+        searchKeys={["className"]}
       />
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

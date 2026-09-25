@@ -21,11 +21,11 @@ import { useCenters } from "@/hooks/useCenters";
 import { toast } from "sonner";
 
 const schema = z.object({
-  full_name: z.string().min(1, "Full name is required"),
+  fullName: z.string().min(1, "Full name is required"),
   email: z.email("Enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   role: z.enum(["instructor", "student"]),
-  center_id: z.string().min(1, "Center is required"),
+  centerId: z.string().min(1, "Center is required"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -51,7 +51,7 @@ export function CreateUserForm({ onSuccess }: CreateUserFormProps) {
   });
 
   const roleValue = useWatch({ control, name: "role" });
-  const centerValue = useWatch({ control, name: "center_id" });
+  const centerValue = useWatch({ control, name: "centerId" });
 
   async function onSubmit(values: FormValues) {
     try {
@@ -67,10 +67,10 @@ export function CreateUserForm({ onSuccess }: CreateUserFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <FieldGroup>
-        <Field data-invalid={!!errors.full_name}>
-          <FieldLabel htmlFor="full_name">Full Name</FieldLabel>
-          <Input id="full_name" placeholder="Enter full name" aria-invalid={!!errors.full_name} {...register("full_name")} />
-          <FieldError errors={errors.full_name ? [errors.full_name] : []} />
+        <Field data-invalid={!!errors.fullName}>
+          <FieldLabel htmlFor="fullName">Full Name</FieldLabel>
+          <Input id="fullName" placeholder="Enter full name" aria-invalid={!!errors.fullName} {...register("fullName")} />
+          <FieldError errors={errors.fullName ? [errors.fullName] : []} />
         </Field>
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -96,10 +96,10 @@ export function CreateUserForm({ onSuccess }: CreateUserFormProps) {
             </Select>
             <FieldError errors={errors.role ? [errors.role] : []} />
           </Field>
-          <Field data-invalid={!!errors.center_id}>
+          <Field data-invalid={!!errors.centerId}>
             <FieldLabel>Center</FieldLabel>
-            <Select value={centerValue} onValueChange={(v) => v && setValue("center_id", v)}>
-              <SelectTrigger aria-invalid={!!errors.center_id}>
+            <Select value={centerValue} onValueChange={(v) => v && setValue("centerId", v)}>
+              <SelectTrigger aria-invalid={!!errors.centerId}>
                 <SelectValue placeholder="Select center" />
               </SelectTrigger>
               <SelectContent>
@@ -110,7 +110,7 @@ export function CreateUserForm({ onSuccess }: CreateUserFormProps) {
                 ))}
               </SelectContent>
             </Select>
-            <FieldError errors={errors.center_id ? [errors.center_id] : []} />
+            <FieldError errors={errors.centerId ? [errors.centerId] : []} />
           </Field>
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>

@@ -66,27 +66,27 @@ function InstructorClassPage() {
   const deleteMaterial = useDeleteMaterial();
 
   const classItem = classes.find((c) => c.id === classId);
-  const course = classItem ? courses.find((c) => c.id === classItem.course_id) : null;
+  const course = classItem ? courses.find((c) => c.id === classItem.courseId) : null;
 
   const [selectedWeek, setSelectedWeek] = useState(1);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
 
-  const weekMaterials = materials.filter((m) => m.week_number === selectedWeek);
-  const totalWeeks = course?.duration_weeks ?? 1;
+  const weekMaterials = materials.filter((m) => m.weekNumber === selectedWeek);
+  const totalWeeks = course?.durationWeeks ?? 1;
 
-  const schema = z.object({ title: z.string().min(1), material_type: z.string().min(1), file_url: z.string().min(1) });
-  const { register, handleSubmit, setValue, watch, reset } = useForm({ resolver: zodResolver(schema), defaultValues: { title: "", material_type: "pdf", file_url: "" } });
-  const materialTypeValue = watch("material_type");
+  const schema = z.object({ title: z.string().min(1), materialType: z.string().min(1), fileUrl: z.string().min(1) });
+  const { register, handleSubmit, setValue, watch, reset } = useForm({ resolver: zodResolver(schema), defaultValues: { title: "", materialType: "pdf", fileUrl: "" } });
+  const materialTypeValue = watch("materialType");
 
   async function onSubmitUpload(values: z.infer<typeof schema>) {
     await createMaterial.mutateAsync({
-      class_id: classId,
-      week_number: selectedWeek,
+      classId: classId,
+      weekNumber: selectedWeek,
       title: values.title,
-      file_url: values.file_url,
-      material_type: values.material_type as any,
-      uploaded_by: session?.user?.id ?? "",
+      fileUrl: values.fileUrl,
+      materialType: values.materialType as any,
+      uploadedBy: session?.user?.id ?? "",
     });
     reset();
     setUploadOpen(false);
@@ -101,11 +101,11 @@ function InstructorClassPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={classItem?.class_name ?? "Class"}
+        title={classItem?.className ?? "Class"}
         description={course ? `Course: ${course.title}` : ""}
         breadcrumbs={[
           { label: "My Classes", href: "/instructor" },
-          { label: classItem?.class_name ?? "Class" },
+          { label: classItem?.className ?? "Class" },
         ]}
         action={
           <Button variant="outline" render={<Link to="/instructor" />}>
@@ -154,18 +154,18 @@ function InstructorClassPage() {
                   <div key={mat.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="flex items-center gap-3">
                       <div className="flex size-9 items-center justify-center rounded-md bg-muted">
-                        {materialTypeIcons[mat.material_type] ?? <FileText className="size-4" />}
+                        {materialTypeIcons[mat.materialType] ?? <FileText className="size-4" />}
                       </div>
                       <div>
                         <p className="text-sm font-medium">{mat.title}</p>
-                        <p className="text-xs text-muted-foreground capitalize">{mat.material_type}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{mat.materialType}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      {mat.material_type !== "link" && (
-                        <QuickDownloadButton url={mat.file_url} />
+                      {mat.materialType !== "link" && (
+                        <QuickDownloadButton url={mat.fileUrl} />
                       )}
-                      <a href={mat.file_url} target="_blank" rel="noopener noreferrer">
+                      <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer">
                         <Button variant="ghost" size="sm">View</Button>
                       </a>
                       <Button variant="ghost" size="icon-sm" onClick={() => setDeleteMaterialId(mat.id)}>
@@ -195,17 +195,17 @@ function InstructorClassPage() {
                 <ScrollArea className="max-h-96">
                   <div className="space-y-2">
                     {classEnrollments.map((enrollment) => {
-                      const student = allProfiles.find((p) => p.id === enrollment.student_id);
+                      const student = allProfiles.find((p) => p.id === enrollment.studentId);
                       return (
                         <div key={enrollment.id} className="flex items-center justify-between p-3 rounded-lg border">
                           <div className="flex items-center gap-3">
                             <Avatar className="size-8">
                               <AvatarFallback className="text-xs">
-                                {student?.full_name?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                                {student?.fullName?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="text-sm font-medium">{student?.full_name ?? "Unknown"}</p>
+                              <p className="text-sm font-medium">{student?.fullName ?? "Unknown"}</p>
                               <p className="text-xs text-muted-foreground">{student?.email ?? ""}</p>
                             </div>
                           </div>
@@ -229,7 +229,7 @@ function InstructorClassPage() {
               <Field><FieldLabel>Title</FieldLabel><Input {...register("title")} /></Field>
               <Field>
                 <FieldLabel>Type</FieldLabel>
-                <Select value={materialTypeValue} onValueChange={(v) => v && setValue("material_type", v)}>
+                <Select value={materialTypeValue} onValueChange={(v) => v && setValue("materialType", v)}>
                   <SelectTrigger><span>{materialTypeValue}</span></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="pdf">PDF</SelectItem>
@@ -243,7 +243,7 @@ function InstructorClassPage() {
               {(materialTypeValue === "video" || materialTypeValue === "link") && (
                 <Field>
                   <FieldLabel>URL</FieldLabel>
-                  <Input placeholder="https://..." {...register("file_url")} />
+                  <Input placeholder="https://..." {...register("fileUrl")} />
                 </Field>
               )}
               <Field>
@@ -255,7 +255,7 @@ function InstructorClassPage() {
                 <FileUpload
                   bucket="course-materials"
                   folder={`${classId}/week-${selectedWeek}`}
-                  onUpload={(url) => setValue("file_url", url)}
+                  onUpload={(url) => setValue("fileUrl", url)}
                   accept={
                     materialTypeValue === "pdf"
                       ? ".pdf"
@@ -312,9 +312,9 @@ function InstructorCourseContent({ courseId }: { courseId: string }) {
 function LessonPreviewDialog({ lesson, open, onOpenChange }: { lesson: any; open: boolean; onOpenChange: (v: boolean) => void }) {
   if (!lesson) return null;
 
-  const kind = getPreviewKind(lesson.content_type, lesson.content_url, !!lesson.content_body);
-  const ext = lesson.content_url ? getFileExtension(lesson.content_url) : "";
-  const language = lesson.content_url ? getPreviewLanguage(lesson.content_url) : null;
+  const kind = getPreviewKind(lesson.contentType, lesson.contentUrl, !!lesson.contentBody);
+  const ext = lesson.contentUrl ? getFileExtension(lesson.contentUrl) : "";
+  const language = lesson.contentUrl ? getPreviewLanguage(lesson.contentUrl) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -322,8 +322,8 @@ function LessonPreviewDialog({ lesson, open, onOpenChange }: { lesson: any; open
         <DialogHeader>
           <DialogTitle>{lesson.title}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <Badge variant="outline" className="text-xs">Week {lesson.week_number}</Badge>
-            <Badge variant="secondary" className="text-xs capitalize">{lesson.content_type}</Badge>
+            <Badge variant="outline" className="text-xs">Week {lesson.weekNumber}</Badge>
+            <Badge variant="secondary" className="text-xs capitalize">{lesson.contentType}</Badge>
             {(kind === "code" || kind === "plain" || kind === "download") && ext && (
               <Badge variant="outline" className="text-xs uppercase">{ext}</Badge>
             )}
@@ -335,11 +335,11 @@ function LessonPreviewDialog({ lesson, open, onOpenChange }: { lesson: any; open
 
         <div className="mt-4 space-y-4">
           <LessonContentViewer lesson={lesson} />
-          {lesson.content_url && kind !== "link" && kind !== "empty" && (
+          {lesson.contentUrl && kind !== "link" && kind !== "empty" && (
             <div className="sticky bottom-0 border-t bg-popover pt-4 pb-1">
               <FileActions
-                url={lesson.content_url}
-                fileName={getFileName(lesson.content_url)}
+                url={lesson.contentUrl}
+                fileName={getFileName(lesson.contentUrl)}
                 primary={kind === "download"}
               />
             </div>
@@ -380,11 +380,11 @@ function InstructorModuleCard({ module, onLessonClick }: { module: any; onLesson
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm">{lesson.title}</p>
-                  <p className="text-xs text-muted-foreground">Week {lesson.week_number}</p>
+                  <p className="text-xs text-muted-foreground">Week {lesson.weekNumber}</p>
                 </div>
-                <Badge variant="outline" className="text-xs shrink-0">{lesson.content_type}</Badge>
-                {lesson.content_url && lesson.content_type !== "link" && (
-                  <QuickDownloadButton url={lesson.content_url} />
+                <Badge variant="outline" className="text-xs shrink-0">{lesson.contentType}</Badge>
+                {lesson.contentUrl && lesson.contentType !== "link" && (
+                  <QuickDownloadButton url={lesson.contentUrl} />
                 )}
               </button>
             ))}
@@ -392,7 +392,7 @@ function InstructorModuleCard({ module, onLessonClick }: { module: any; onLesson
               <div key={quiz.id} className="flex items-center gap-3 p-2 rounded bg-muted/50">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">{quiz.title}</p>
-                  <p className="text-xs text-muted-foreground">{quiz.questions.length} questions • {quiz.passing_score}% to pass</p>
+                  <p className="text-xs text-muted-foreground">{quiz.questions.length} questions • {quiz.passingScore}% to pass</p>
                 </div>
                 <Badge variant="default" className="text-xs shrink-0">Quiz</Badge>
               </div>

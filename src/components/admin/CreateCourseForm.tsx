@@ -25,7 +25,7 @@ const schema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().min(1, "Description is required"),
   level: z.string().min(1, "Level is required"),
-  duration_weeks: z.number().min(1, "Duration must be at least 1 week"),
+  durationWeeks: z.number().min(1, "Duration must be at least 1 week"),
   status: z.enum(["draft", "published"]),
 });
 
@@ -48,7 +48,7 @@ export function CreateCourseForm({ onSuccess }: CreateCourseFormProps) {
     reset,
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { title: "", description: "", level: "", duration_weeks: 1, status: "draft" },
+    defaultValues: { title: "", description: "", level: "", durationWeeks: 1, status: "draft" },
   });
 
   const levelValue = useWatch({ control, name: "level" });
@@ -56,7 +56,7 @@ export function CreateCourseForm({ onSuccess }: CreateCourseFormProps) {
 
   async function onSubmit(values: FormValues) {
     try {
-      const payload = { ...values, created_by: profile?.id ?? "" };
+      const payload = { ...values, createdBy: profile?.id ?? "" };
       await createCourse.mutateAsync(payload);
       reset();
       toast.success("Course created successfully");
@@ -94,10 +94,10 @@ export function CreateCourseForm({ onSuccess }: CreateCourseFormProps) {
             </Select>
             <FieldError errors={errors.level ? [errors.level] : []} />
           </Field>
-          <Field data-invalid={!!errors.duration_weeks}>
-            <FieldLabel htmlFor="duration_weeks">Duration (weeks)</FieldLabel>
-            <Input id="duration_weeks" type="number" min={1} aria-invalid={!!errors.duration_weeks} {...register("duration_weeks", { valueAsNumber: true })} />
-            <FieldError errors={errors.duration_weeks ? [errors.duration_weeks] : []} />
+          <Field data-invalid={!!errors.durationWeeks}>
+            <FieldLabel htmlFor="durationWeeks">Duration (weeks)</FieldLabel>
+            <Input id="durationWeeks" type="number" min={1} aria-invalid={!!errors.durationWeeks} {...register("durationWeeks", { valueAsNumber: true })} />
+            <FieldError errors={errors.durationWeeks ? [errors.durationWeeks] : []} />
           </Field>
         </div>
         <Field>

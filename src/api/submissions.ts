@@ -1,54 +1,56 @@
-import { supabase } from "../lib/supabase";
+import { z } from "zod";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
-export type Submission = {
-  id: string;
-  quiz_id: string;
-  student_id: string;
-  answers: Record<string, string>;
-  score: number | null;
-  submitted_at: string;
-  graded_at: string | null;
-};
+export const SubmissionSchema = z.object({
+  id: z.string(),
+  quizId: z.string(),
+  studentId: z.string(),
+  answers: z.record(z.string(), z.string()),
+  score: z.number().nullable(),
+  submittedAt: z.string(),
+  gradedAt: z.string().nullable(),
+});
+
+export type Submission = z.infer<typeof SubmissionSchema>;
+
+function toSubmission(raw: Record<string, unknown>): Submission {
+  return SubmissionSchema.parse(raw);
+}
 
 export async function getSubmissionsByQuiz(quizId: string): Promise<Submission[]> {
-  const { data, error } = await supabase
-    .from("submissions")
-    .select("*")
-    .eq("quiz_id", quizId)
-    .order("submitted_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/submissions/quiz/${quizId}`, toSubmission);
 }
 
 export async function getSubmissionsByStudent(studentId: string): Promise<Submission[]> {
-  const { data, error } = await supabase
-    .from("submissions")
-    .select("*")
-    .eq("student_id", studentId)
-    .order("submitted_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/submissions/student/${studentId}`, toSubmission);
 }
 
 export async function getSubmission(quizId: string, studentId: string): Promise<Submission | null> {
-  const { data, error } = await supabase
-    .from("submissions")
-    .select("*")
-    .eq("quiz_id", quizId)
-    .eq("student_id", studentId)
-    .single();
-  if (error && error.code !== "PGRST116") throw error;
-  return data;
+  const data = await apiFetch<{ exists: boolean; submission: Record<string, unknown> | null }>(
+    `/api/submissions/quiz/${quizId}/check/${studentId}`,
+  );
+  if (!data.exists || !data.submission) return null;
+  return toSubmission(data.submission);
 }
 
-export async function createSubmission(submission: Omit<Submission, "id" | "submitted_at" | "graded_at">): Promise<Submission> {
-  const { data, error } = await supabase.from("submissions").insert(submission).select().single();
-  if (error) throw error;
-  return data;
+export async function createSubmission(submission: { quizId: string; studentId: string; answers: Record<string, string> }): Promise<Submission> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/submissions/quiz/${submission.quizId}/submit`,
+    {
+      method: "POST",
+      body: JSON.stringify({ answers: submission.answers }),
+    },
+  );
+  return toSubmission(data);
 }
 
-export async function updateSubmission(id: string, updates: Partial<Pick<Submission, "score" | "graded_at">>): Promise<Submission> {
-  const { data, error } = await supabase.from("submissions").update(updates).eq("id", id).select().single();
-  if (error) throw error;
-  return data;
+export async function updateSubmission(id: string, updates: { score: number }): Promise<Submission> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/submissions/${id}/grade`,
+    {
+      method: "PUT",
+      body: JSON.stringify(updates),
+    },
+  );
+  return toSubmission(data);
 }

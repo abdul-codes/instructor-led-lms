@@ -14,7 +14,7 @@ export function useCreateQuiz() {
   return useMutation({
     mutationFn: createQuiz,
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["quizzes", variables.module_id] });
+      queryClient.invalidateQueries({ queryKey: ["quizzes", variables.moduleId] });
     },
   });
 }
@@ -24,7 +24,7 @@ export function useUpdateQuiz() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Parameters<typeof updateQuiz>[1] }) => updateQuiz(id, data),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["quizzes", variables.data?.module_id] });
+      queryClient.invalidateQueries({ queryKey: ["quizzes", variables.data?.moduleId] });
       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
     },
   });

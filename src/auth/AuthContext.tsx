@@ -1,6 +1,6 @@
 // src/auth/AuthContext.tsx
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
-import { getSession, onAuthStateChange, getMyProfile, signOut } from '../api/auth'
+import { getSession, signOut } from '../api/auth'
 import { AuthContext, type Profile } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -15,26 +15,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    getSession().then(async (session) => {
-      setSession(session)
-      if (session?.user) {
-        const profileData = await getMyProfile(session.user.id)
-        setProfile(profileData)
+    getSession().then((data) => {
+      if (data) {
+        setSession(data.user)
+        setProfile(data.profile)
       }
       setLoading(false)
     })
-
-    const unsubscribe = onAuthStateChange(async (_event, session) => {
-      setSession(session)
-      if (session?.user) {
-        const profileData = await getMyProfile(session.user.id)
-        setProfile(profileData)
-      } else {
-        setProfile(null)
-      }
-    })
-
-    return unsubscribe
   }, [])
 
   return (

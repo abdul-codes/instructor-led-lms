@@ -23,13 +23,13 @@ function StudentCoursesPage() {
   const isLoading = enrollmentsLoading || classesLoading || coursesLoading;
 
   const enrollmentClassPairs = enrollments
-    .map((e) => ({ enrollment: e, cls: classes.find((c) => c.id === e.class_id) }))
+    .map((e) => ({ enrollment: e, cls: classes.find((c) => c.id === e.classId) }))
     .filter((p) => p.cls);
 
   const uniqueCourses: (Course & { classId?: string })[] = [];
   const seen = new Set<string>();
   for (const { cls } of enrollmentClassPairs) {
-    const course = courses.find((c) => c.id === cls!.course_id);
+    const course = courses.find((c) => c.id === cls!.courseId);
     if (course && !seen.has(course.id)) {
       seen.add(course.id);
       uniqueCourses.push({ ...course, classId: cls!.id });
@@ -47,7 +47,7 @@ function StudentCoursesPage() {
       ) : row.title,
     },
     { key: "level", header: "Level" },
-    { key: "duration_weeks", header: "Duration", render: (row) => `${row.duration_weeks} weeks` },
+    { key: "durationWeeks", header: "Duration", render: (row) => `${row.durationWeeks} weeks` },
     { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",

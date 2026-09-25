@@ -22,8 +22,8 @@ export function useSubmitQuiz() {
   return useMutation({
     mutationFn: createSubmission,
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["quiz-submissions", variables.quiz_id] });
-      queryClient.invalidateQueries({ queryKey: ["quiz-submissions", "student", variables.student_id] });
+      queryClient.invalidateQueries({ queryKey: ["quiz-submissions", variables.quizId] });
+      queryClient.invalidateQueries({ queryKey: ["quiz-submissions", "student", variables.studentId] });
     },
   });
 }
