@@ -68,7 +68,7 @@ export function ResetPasswordForm({
               <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                 <GraduationCap className="size-5" />
               </div>
-              <span className="text-xl font-bold">New Horizons</span>
+              <span className="text-xl font-bold">Lectern</span>
             </div>
 
             <div className="flex flex-col items-center text-center gap-5">
@@ -116,7 +116,7 @@ export function ResetPasswordForm({
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <GraduationCap className="size-5" />
             </div>
-            <span className="text-xl font-bold">New Horizons</span>
+            <span className="text-xl font-bold">Lectern</span>
           </div>
 
           <div className="space-y-2 mb-8">

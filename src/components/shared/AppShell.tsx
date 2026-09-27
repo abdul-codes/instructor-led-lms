@@ -128,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <GraduationCap className="size-4" />
             </div>
-            <span className="text-lg font-bold">New Horizons</span>
+            <span className="text-lg font-bold">Lectern</span>
           </div>
         </SidebarHeader>
         <SidebarSeparator />
