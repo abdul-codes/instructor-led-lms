@@ -3,7 +3,6 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
-import path from "node:path";
 
 // Route imports
 import authRoutes from "./routes/auth.js";
@@ -46,11 +45,6 @@ app.use(pinoHttp({ logger }));
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
-
-// Serve verified uploads from local disk (swap for S3/R2 signed URLs later)
-const uploadDir =
-  process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads");
-app.use("/uploads", express.static(uploadDir, { maxAge: "7d" }));
 
 // --- Routes ---
 app.use("/api/auth", authLimiter, authRoutes);

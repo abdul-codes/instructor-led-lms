@@ -1,14 +1,14 @@
-import multer from "multer";
-import { fileTypeFromBuffer } from "file-type";
 import path from "node:path";
-import { saveFile } from "../lib/storage.js";
+import { z } from "zod";
+import { buildObjectKey, createPresignedUpload } from "../lib/storage.js";
 import type { Request, Response } from "express";
 
 // Max upload size (bytes), configurable via env
 const MAX_FILE_SIZE = Number(process.env.MAX_UPLOAD_MB || 25) * 1024 * 1024;
 
-// Allowed extensions mapped to their expected MIME types.
-// Extension alone is NOT trusted — magic bytes are verified below.
+// Allowed extensions mapped to their expected MIME types. Files upload straight
+// from the browser to object storage, so bytes never pass through the API and
+// magic-byte sniffing isn't possible — the declared type is checked instead.
 const ALLOWED_TYPES: Record<string, string[]> = {
   pdf: ["application/pdf"],
   png: ["image/png"],
@@ -32,21 +32,19 @@ const ALLOWED_TYPES: Record<string, string[]> = {
   txt: ["text/plain"],
 };
 
-// Keep uploads in memory for verification; only verified bytes hit disk
-export const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_FILE_SIZE, files: 1 },
+const presignSchema = z.object({
+  filename: z.string().min(1).max(255),
+  contentType: z.string().min(1).max(255),
+  size: z.number().int().positive(),
 });
 
-export async function uploadFile(req: Request, res: Response) {
+export async function presignUpload(req: Request, res: Response) {
   try {
-    if (!req.file) {
-      return res.status(400).json({ error: "No file provided" });
-    }
+    const { filename, contentType, size } = presignSchema.parse(req.body);
 
     // 1. Extension whitelist (client filename is never used for storage)
     const ext = path
-      .extname(req.file.originalname)
+      .extname(filename)
       .toLowerCase()
       .replace(".", "");
     const expectedMimes = ALLOWED_TYPES[ext];
@@ -55,26 +53,23 @@ export async function uploadFile(req: Request, res: Response) {
     }
 
     // 2. Declared MIME must match the extension
-    if (!expectedMimes.includes(req.file.mimetype)) {
+    if (!expectedMimes.includes(contentType)) {
       return res.status(400).json({ error: "MIME type mismatch" });
     }
 
-    // 3. Magic-byte sniffing: detected type must match declared type
-    const detected = await fileTypeFromBuffer(req.file.buffer);
-    if (!detected || !expectedMimes.includes(detected.mime)) {
-      return res
-        .status(400)
-        .json({ error: "File content does not match its type" });
-    }
-
-    // 4. Persist under a random name (no user input in the path)
-    const saved = await saveFile(req.file.buffer, ext);
-    return res.status(201).json(saved);
-  } catch (err) {
-    // Multer size-limit errors surface here
-    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+    // 3. Size cap
+    if (size > MAX_FILE_SIZE) {
       return res.status(413).json({ error: "File too large" });
     }
+
+    // 4. Hand back a short-lived URL the browser PUTs the file to directly
+    const upload = await createPresignedUpload(buildObjectKey(ext), contentType);
+    return res.status(201).json(upload);
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ error: "Invalid input", details: err.errors });
+    }
+    console.error("Presign error:", err);
     return res.status(500).json({ error: "Internal server error" });
   }
 }

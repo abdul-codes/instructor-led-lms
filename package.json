@@ -38,6 +38,8 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@eslint/js": "^10.0.1",
+    "@neon/config": "^1.8.2",
+    "@neon/env": "^1.4.7",
     "@rolldown/plugin-babel": "^0.2.3",
     "@tanstack/eslint-plugin-query": "^5.101.2",
     "@tanstack/router-devtools": "^1.167.0",

@@ -6,11 +6,10 @@ import * as uploads from "../controllers/uploads.controller.js";
 const router = Router();
 
 router.post(
-  "/",
+  "/presign",
   requireAuth,
   requireRole("admin", "instructor"),
-  uploads.upload.single("file"),
-  uploads.uploadFile,
+  uploads.presignUpload,
 );
 
 export default router;

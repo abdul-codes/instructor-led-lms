@@ -46,15 +46,23 @@ export async function deleteMaterial(id: string): Promise<void> {
   await apiFetch(`/api/materials/${id}`, { method: "DELETE" });
 }
 
-export async function uploadFile(_bucket: string, _path: string, file: File): Promise<string> {
-  const formData = new FormData();
-  formData.append("file", file);
+export async function uploadFile(file: File): Promise<string> {
+  const contentType = file.type || "application/octet-stream";
+  const { uploadUrl, url } = await apiFetch<{ uploadUrl: string; url: string }>(
+    "/api/uploads/presign",
+    {
+      method: "POST",
+      body: JSON.stringify({ filename: file.name, contentType, size: file.size }),
+    },
+  );
 
-  const data = await apiFetch<{ url: string }>("/api/uploads", {
-    method: "POST",
-    body: formData,
-    headers: {},
+  // Upload the bytes straight to object storage — no API hop, no credentials.
+  const res = await fetch(uploadUrl, {
+    method: "PUT",
+    body: file,
+    headers: { "Content-Type": contentType },
   });
+  if (!res.ok) throw new Error("Upload failed");
 
-  return data.url;
+  return url;
 }

@@ -253,8 +253,6 @@ function InstructorClassPage() {
                     : "File"}
                 </FieldLabel>
                 <FileUpload
-                  bucket="course-materials"
-                  folder={`${classId}/week-${selectedWeek}`}
                   onUpload={(url) => setValue("fileUrl", url)}
                   accept={
                     materialTypeValue === "pdf"

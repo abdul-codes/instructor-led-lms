@@ -258,8 +258,6 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
               <Field>
                 <FieldLabel>File or URL</FieldLabel>
                 <FileUpload
-                  bucket="course-materials"
-                  folder={moduleId}
                   accept={contentType === "video" ? "video/*" : contentType === "doc" ? ".pdf,.doc,.docx,.txt,.md,.csv,.zip" : contentType === "slide" ? ".ppt,.pptx,.pdf" : contentType === "code" ? ".js,.jsx,.ts,.tsx,.mjs,.cjs,.py,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.php,.rb,.sql,.sh,.json,.xml,.html,.css,.yml,.yaml,.txt,.md" : undefined}
                   onUpload={(url) => setValue("contentUrl", url)}
                 />

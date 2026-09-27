@@ -1,27 +1,53 @@
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-// Storage abstraction: local disk today, S3/R2 signed URLs later.
-// All callers go through saveFile() so the swap is a one-file change.
-const uploadDir =
-  process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads");
+// Neon Object Storage is S3-compatible. The credentials and endpoint are
+// injected into the environment by `neon env pull` / `neon deploy`
+// (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3, AWS_REGION).
+const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+const bucket = process.env.STORAGE_BUCKET || "lecternassets";
 
-export interface SavedFile {
-  // Public URL path served by the API (e.g. /uploads/<name>)
+const s3 = new S3Client({
+  region: process.env.AWS_REGION,
+  endpoint,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+  },
+  // Required for custom S3 endpoints; Neon uses path-style addressing.
+  forcePathStyle: true,
+  // Without this, recent AWS SDKs embed a checksum computed from an empty body
+  // in presigned PUT URLs, which then rejects uploads with real content.
+  requestChecksumCalculation: "WHEN_REQUIRED",
+});
+
+export interface PresignedUpload {
+  uploadUrl: string;
+  key: string;
   url: string;
-  // Random filename on disk (no user input preserved)
-  filename: string;
-  size: number;
 }
 
-// Persist a verified buffer to disk under a random name
-export async function saveFile(
-  buffer: Buffer,
-  extension: string,
-): Promise<SavedFile> {
-  await fs.mkdir(uploadDir, { recursive: true });
-  const filename = `${crypto.randomUUID()}.${extension}`;
-  await fs.writeFile(path.join(uploadDir, filename), buffer);
-  return { url: `/uploads/${filename}`, filename, size: buffer.length };
+// Object keys are always server-generated, never derived from client input.
+export function buildObjectKey(extension: string): string {
+  return `uploads/${crypto.randomUUID()}.${extension}`;
+}
+
+export async function createPresignedUpload(
+  key: string,
+  contentType: string,
+  expiresInSeconds = 300,
+): Promise<PresignedUpload> {
+  const uploadUrl = await getSignedUrl(
+    s3,
+    new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType }),
+    { expiresIn: expiresInSeconds },
+  );
+  return { uploadUrl, key, url: publicUrl(key) };
+}
+
+// Buckets declared `public_read` serve objects anonymously at the branch's
+// storage endpoint (path-style: <endpoint>/<bucket>/<key>).
+export function publicUrl(key: string): string {
+  return `${endpoint}/${bucket}/${key}`;
 }
