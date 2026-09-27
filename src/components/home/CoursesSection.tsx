@@ -1,9 +1,12 @@
+import { Cloud, Code2, Database, Globe, Palette, ShieldCheck } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 
 import { Container, SectionHeading } from "./Container";
 
 const courses = [
   {
+    icon: Code2,
     title: "Python Fundamentals",
     category: "Programming",
     level: "Beginner",
@@ -11,6 +14,7 @@ const courses = [
     modules: 5,
   },
   {
+    icon: Globe,
     title: "Web Development Bootcamp",
     category: "Web",
     level: "Intermediate",
@@ -18,6 +22,7 @@ const courses = [
     modules: 8,
   },
   {
+    icon: Database,
     title: "Data Analytics with SQL",
     category: "Data",
     level: "Intermediate",
@@ -25,6 +30,7 @@ const courses = [
     modules: 6,
   },
   {
+    icon: Palette,
     title: "UI/UX Design Essentials",
     category: "Design",
     level: "Beginner",
@@ -32,6 +38,7 @@ const courses = [
     modules: 5,
   },
   {
+    icon: Cloud,
     title: "Cloud & DevOps Foundations",
     category: "Cloud",
     level: "Advanced",
@@ -39,6 +46,7 @@ const courses = [
     modules: 9,
   },
   {
+    icon: ShieldCheck,
     title: "Cybersecurity Basics",
     category: "Security",
     level: "Beginner",
@@ -60,20 +68,21 @@ export function CoursesSection() {
           {courses.map((course) => (
             <article
               key={course.title}
-              className="group overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-all hover:-translate-y-1 hover:shadow-lg"
+              className="group flex flex-col gap-3 rounded-xl border bg-card p-5 transition-all hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="flex h-32 items-end bg-gradient-to-br from-primary/25 via-primary/10 to-transparent p-4">
+              <div className="flex items-center justify-between">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <course.icon className="size-5" />
+                </span>
                 <Badge variant="secondary">{course.category}</Badge>
               </div>
-              <div className="space-y-3 p-4">
-                <h3 className="leading-snug font-medium">{course.title}</h3>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                  <span>{course.level}</span>
-                  <span aria-hidden>·</span>
-                  <span>{course.weeks} weeks</span>
-                  <span aria-hidden>·</span>
-                  <span>{course.modules} modules</span>
-                </div>
+              <h3 className="leading-snug font-medium">{course.title}</h3>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span>{course.level}</span>
+                <span aria-hidden>·</span>
+                <span>{course.weeks} weeks</span>
+                <span aria-hidden>·</span>
+                <span>{course.modules} modules</span>
               </div>
             </article>
           ))}
