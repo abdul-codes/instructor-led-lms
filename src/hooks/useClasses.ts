@@ -1,18 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getClasses, getClassesForCurrentUser, createClass, updateClass } from "@/api/classes";
+import { getClasses, createClass, updateClass } from "@/api/classes";
 
 export function useClasses() {
   return useQuery({
     queryKey: ["classes"],
     queryFn: getClasses,
-  });
-}
-
-export function useClassesByCenter(centerId: string | undefined) {
-  return useQuery({
-    queryKey: ["classes", centerId],
-    queryFn: () => getClassesForCurrentUser(centerId!),
-    enabled: !!centerId,
   });
 }
 

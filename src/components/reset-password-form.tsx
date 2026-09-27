@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GraduationCap, CheckCircle2, Eye, EyeOff, AlertCircle } from "lucide-react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { updatePassword } from "@/api/auth";
 
 const schema = z
@@ -33,6 +33,7 @@ export function ResetPasswordForm({
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as { token?: string };
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -49,7 +50,7 @@ export function ResetPasswordForm({
   async function onSubmit(values: FormValues) {
     setFormError(null);
     try {
-      await updatePassword(values.password);
+      await updatePassword(search.token ?? "", values.password);
       setSuccess(true);
     } catch (error) {
       setFormError(

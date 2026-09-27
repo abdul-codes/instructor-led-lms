@@ -3,16 +3,57 @@ import { apiFetch, apiList } from "../lib/apiFetch";
 
 export type QuestionType = "multiple_choice" | "short_answer" | "true_false" | "fill_in_blank";
 
-export const QuestionSchema = z.object({
+const questionTypeSchema = z.enum([
+  "multiple_choice",
+  "short_answer",
+  "true_false",
+  "fill_in_blank",
+]);
+
+// Wire format: questions are stored and returned with snake_case fields.
+const RawQuestionSchema = z.object({
   id: z.string(),
-  type: z.enum(["multiple_choice", "short_answer", "true_false", "fill_in_blank"]),
+  type: questionTypeSchema,
   question: z.string(),
   options: z.array(z.string()).optional(),
   correct_answer: z.string(),
   points: z.number(),
 });
 
+// App-facing shape (camelCase).
+export const QuestionSchema = z.object({
+  id: z.string(),
+  type: questionTypeSchema,
+  question: z.string(),
+  options: z.array(z.string()).optional(),
+  correctAnswer: z.string(),
+  points: z.number(),
+});
+
 export type Question = z.infer<typeof QuestionSchema>;
+
+function toQuestion(raw: unknown): Question {
+  const q = RawQuestionSchema.parse(raw);
+  return {
+    id: q.id,
+    type: q.type,
+    question: q.question,
+    options: q.options,
+    correctAnswer: q.correct_answer,
+    points: q.points,
+  };
+}
+
+function fromQuestion(q: Question) {
+  return {
+    id: q.id,
+    type: q.type,
+    question: q.question,
+    options: q.options,
+    correct_answer: q.correctAnswer,
+    points: q.points,
+  };
+}
 
 export const QuizSchema = z.object({
   id: z.string(),
@@ -29,7 +70,16 @@ export const QuizSchema = z.object({
 export type Quiz = z.infer<typeof QuizSchema>;
 
 function toQuiz(raw: Record<string, unknown>): Quiz {
-  return QuizSchema.parse(raw);
+  const rawQuestions = Array.isArray(raw.questions) ? raw.questions : [];
+  return QuizSchema.parse({ ...raw, questions: rawQuestions.map(toQuestion) });
+}
+
+function serializeInput(input: Partial<Omit<Quiz, "id" | "createdAt">>) {
+  const { questions, ...rest } = input;
+  return {
+    ...rest,
+    ...(questions ? { questions: questions.map(fromQuestion) } : {}),
+  };
 }
 
 export async function getQuizzesByModule(moduleId: string): Promise<Quiz[]> {
@@ -46,7 +96,7 @@ export async function createQuiz(quiz: Omit<Quiz, "id" | "createdAt">): Promise<
     `/api/modules/${quiz.moduleId}/quizzes`,
     {
       method: "POST",
-      body: JSON.stringify(quiz),
+      body: JSON.stringify(serializeInput(quiz)),
     },
   );
   return toQuiz(data);
@@ -55,7 +105,7 @@ export async function createQuiz(quiz: Omit<Quiz, "id" | "createdAt">): Promise<
 export async function updateQuiz(id: string, quiz: Partial<Omit<Quiz, "id" | "createdAt">>): Promise<Quiz> {
   const data = await apiFetch<Record<string, unknown>>(`/api/quizzes/${id}`, {
     method: "PUT",
-    body: JSON.stringify(quiz),
+    body: JSON.stringify(serializeInput(quiz)),
   });
   return toQuiz(data);
 }
@@ -71,7 +121,7 @@ export function gradeQuiz(quiz: Quiz, answers: Record<string, string>): number {
   for (const question of quiz.questions) {
     maxScore += question.points;
     const userAnswer = answers[question.id]?.trim().toLowerCase() ?? "";
-    const correctAnswer = question.correct_answer.trim().toLowerCase();
+    const correctAnswer = question.correctAnswer.trim().toLowerCase();
 
     if (userAnswer === correctAnswer) {
       totalScore += question.points;

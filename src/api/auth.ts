@@ -11,7 +11,7 @@ type LoginResponse = {
     id: string;
     email: string;
     fullName: string;
-    role: string;
+    role: "admin" | "instructor" | "student";
     centerId: string;
     status: string;
   };
@@ -21,7 +21,7 @@ type ProfileResponse = {
   id: string;
   email: string;
   fullName: string;
-  role: string;
+  role: "admin" | "instructor" | "student";
   centerId: string;
   status: string;
   createdAt: string;

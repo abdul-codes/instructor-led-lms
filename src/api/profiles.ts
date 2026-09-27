@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiFetch, apiList } from "../lib/apiFetch";
+import { apiList } from "../lib/apiFetch";
 
 export const ProfileSchema = z.object({
   id: z.string(),
