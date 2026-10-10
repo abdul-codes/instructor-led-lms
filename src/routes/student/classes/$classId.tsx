@@ -30,7 +30,7 @@ import {
 } from "@/components/shared/FilePreview";
 import { cn } from "@/lib/utils";
 import { gradeQuiz, type Quiz, type Question } from "@/api/quizzes";
-import { useClasses } from "@/hooks/useClasses";
+import { useMyClasses } from "@/hooks/useClasses";
 
 export const Route = createFileRoute("/student/classes/$classId")({
   component: StudentClassPage,
@@ -45,7 +45,7 @@ function getCurrentWeek(startDate: string): number {
 
 function StudentClassPage() {
   const { classId } = useParams({ from: "/student/classes/$classId" });
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useMyClasses();
   const { data: courses = [] } = useCourses();
 
   const classItem = classes.find((c) => c.id === classId);

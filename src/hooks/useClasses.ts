@@ -1,10 +1,24 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getClasses, createClass, updateClass } from "@/api/classes";
+import {
+  getClasses,
+  getClassesForCurrentUser,
+  createClass,
+  updateClass,
+} from "@/api/classes";
 
+// Admin-only: lists every class.
 export function useClasses() {
   return useQuery({
     queryKey: ["classes"],
     queryFn: getClasses,
+  });
+}
+
+// Any signed-in user: classes scoped to the caller (admins get all).
+export function useMyClasses() {
+  return useQuery({
+    queryKey: ["classes", "mine"],
+    queryFn: getClassesForCurrentUser,
   });
 }
 

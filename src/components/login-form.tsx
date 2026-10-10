@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GraduationCap, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { signIn, getMyProfile } from "@/api/auth";
+import { useAuth } from "@/auth/useAuth";
 
 const loginSchema = z.object({
   email: z.email("Enter a valid email address"),
@@ -28,6 +28,7 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -42,9 +43,8 @@ export function LoginForm({
   async function onSubmit(values: LoginValues) {
     setFormError(null);
     try {
-      const { user } = await signIn(values.email, values.password);
-      const profile = await getMyProfile(user.id);
-      navigate({ to: `/${profile.role}` });
+      await login(values.email, values.password);
+      navigate({ to: "/" });
     } catch (error) {
       setFormError(
         error instanceof Error ? error.message : "Unable to sign in"

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, useParams, Link } from "@tanstack/react-router";
-import { useClasses } from "@/hooks/useClasses";
+import { useMyClasses } from "@/hooks/useClasses";
 import { useCourses } from "@/hooks/useCourses";
 import { useModules } from "@/hooks/useModules";
 import { useLessons } from "@/hooks/useLessons";
@@ -57,7 +57,7 @@ const materialTypeIcons: Record<string, React.ReactNode> = {
 function InstructorClassPage() {
   const { classId } = useParams({ from: "/instructor/classes/$classId" });
   const { session } = useAuth();
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useMyClasses();
   const { data: courses = [] } = useCourses();
   const { data: materials = [], isLoading } = useMaterials(classId);
   const { data: classEnrollments = [] } = useClassEnrollments(classId);

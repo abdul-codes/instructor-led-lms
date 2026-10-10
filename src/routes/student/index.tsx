@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/auth/useAuth";
 import { useStudentEnrollments } from "@/hooks/useEnrollments";
-import { useClasses } from "@/hooks/useClasses";
+import { useMyClasses } from "@/hooks/useClasses";
 import { useCourses } from "@/hooks/useCourses";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/student/")({
 function StudentDashboard() {
   const { profile } = useAuth();
   const { data: enrollments = [], isLoading: enrollmentsLoading } = useStudentEnrollments(profile?.id);
-  const { data: classes = [], isLoading: classesLoading } = useClasses();
+  const { data: classes = [], isLoading: classesLoading } = useMyClasses();
   const { data: courses = [], isLoading: coursesLoading } = useCourses();
 
   const isLoading = enrollmentsLoading || classesLoading || coursesLoading;

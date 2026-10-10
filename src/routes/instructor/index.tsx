@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/auth/useAuth";
-import { useClasses } from "@/hooks/useClasses";
+import { useMyClasses } from "@/hooks/useClasses";
 import { useCourses } from "@/hooks/useCourses";
 import { useCenters } from "@/hooks/useCenters";
 import { useEnrollments } from "@/hooks/useEnrollments";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/instructor/")({
 
 function InstructorDashboard() {
   const { profile } = useAuth();
-  const { data: classes = [], isLoading: classesLoading } = useClasses();
+  const { data: classes = [], isLoading: classesLoading } = useMyClasses();
   const { data: courses = [], isLoading: coursesLoading } = useCourses();
   const { data: centers = [], isLoading: centersLoading } = useCenters();
   const { data: enrollments = [], isLoading: enrollmentsLoading } = useEnrollments();
