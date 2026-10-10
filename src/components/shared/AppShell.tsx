@@ -35,6 +35,7 @@ import {
   LayoutDashboard,
   Users,
   UserPlus,
+  Inbox,
   Sun,
   Moon,
   Monitor,
@@ -46,6 +47,7 @@ const adminNav = [
   { to: "/admin/courses", label: "Courses", icon: BookOpen },
   { to: "/admin/classes", label: "Classes", icon: GraduationCap },
   { to: "/admin/enrollments", label: "Enrollments", icon: UserPlus },
+  { to: "/admin/enrollment-requests", label: "Requests", icon: Inbox },
   { to: "/admin/users", label: "Users", icon: Users },
 ];
 

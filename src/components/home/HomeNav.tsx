@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet";
 
 import { Container } from "./Container";
+import { EnrollDialog } from "./EnrollDialog";
 
 const navLinks = [
   { href: "#features", label: "Features" },
@@ -22,6 +23,12 @@ const navLinks = [
 
 export function HomeNav() {
   const [open, setOpen] = useState(false);
+  const [enrollOpen, setEnrollOpen] = useState(false);
+
+  function openEnroll() {
+    setOpen(false);
+    setEnrollOpen(true);
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur">
@@ -47,9 +54,12 @@ export function HomeNav() {
           ))}
         </nav>
 
-        <div className="hidden md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           <Button variant="ghost" size="sm" render={<Link to="/login" />}>
             Sign in
+          </Button>
+          <Button size="sm" onClick={openEnroll}>
+            Enroll
           </Button>
         </div>
 
@@ -76,7 +86,10 @@ export function HomeNav() {
                   </a>
                 ))}
               </nav>
-              <div className="mt-auto p-4">
+              <div className="mt-auto flex flex-col gap-2 p-4">
+                <Button variant="outline" className="w-full" onClick={openEnroll}>
+                  Enroll
+                </Button>
                 <Button
                   className="w-full"
                   render={<Link to="/login" />}
@@ -89,6 +102,8 @@ export function HomeNav() {
           </Sheet>
         </div>
       </Container>
+
+      <EnrollDialog open={enrollOpen} onOpenChange={setEnrollOpen} />
     </header>
   );
 }

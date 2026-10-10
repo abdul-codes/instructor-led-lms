@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarDays,
@@ -14,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
 import { Container } from "./Container";
+import { EnrollButton } from "./EnrollDialog";
 
 const weeks = [
   { label: "Week 1 · Foundations", status: "done" as const },
@@ -45,14 +45,10 @@ export function HeroSection() {
             quizzes, and progress that is easy to follow.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button
-              size="lg"
-              className="h-11 px-5 text-base"
-              render={<Link to="/login" />}
-            >
-              Sign in
+            <EnrollButton size="lg" className="h-11 px-5 text-base">
+              Enroll now
               <ArrowRight />
-            </Button>
+            </EnrollButton>
             <Button
               size="lg"
               variant="outline"

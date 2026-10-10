@@ -23,6 +23,7 @@ import { Route as StudentCoursesRouteImport } from './routes/student/courses'
 import { Route as InstructorCoursesRouteImport } from './routes/instructor/courses'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminEnrollmentsRouteImport } from './routes/admin/enrollments'
+import { Route as AdminEnrollmentRequestsRouteImport } from './routes/admin/enrollment-requests'
 import { Route as AdminCoursesRouteImport } from './routes/admin/courses'
 import { Route as AdminClassesRouteImport } from './routes/admin/classes'
 import { Route as AdminCentersRouteImport } from './routes/admin/centers'
@@ -103,6 +104,11 @@ const AdminEnrollmentsRoute = AdminEnrollmentsRouteImport.update({
   path: '/enrollments',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminEnrollmentRequestsRoute = AdminEnrollmentRequestsRouteImport.update({
+  id: '/enrollment-requests',
+  path: '/enrollment-requests',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminCoursesRoute = AdminCoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/admin/centers': typeof AdminCentersRoute
   '/admin/classes': typeof AdminClassesRouteWithChildren
   '/admin/courses': typeof AdminCoursesRouteWithChildren
+  '/admin/enrollment-requests': typeof AdminEnrollmentRequestsRoute
   '/admin/enrollments': typeof AdminEnrollmentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/instructor/courses': typeof InstructorCoursesRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin/centers': typeof AdminCentersRoute
+  '/admin/enrollment-requests': typeof AdminEnrollmentRequestsRoute
   '/admin/enrollments': typeof AdminEnrollmentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/instructor/courses': typeof InstructorCoursesRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/admin/centers': typeof AdminCentersRoute
   '/admin/classes': typeof AdminClassesRouteWithChildren
   '/admin/courses': typeof AdminCoursesRouteWithChildren
+  '/admin/enrollment-requests': typeof AdminEnrollmentRequestsRoute
   '/admin/enrollments': typeof AdminEnrollmentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/instructor/courses': typeof InstructorCoursesRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/admin/centers'
     | '/admin/classes'
     | '/admin/courses'
+    | '/admin/enrollment-requests'
     | '/admin/enrollments'
     | '/admin/users'
     | '/instructor/courses'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/admin/centers'
+    | '/admin/enrollment-requests'
     | '/admin/enrollments'
     | '/admin/users'
     | '/instructor/courses'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/admin/centers'
     | '/admin/classes'
     | '/admin/courses'
+    | '/admin/enrollment-requests'
     | '/admin/enrollments'
     | '/admin/users'
     | '/instructor/courses'
@@ -404,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEnrollmentsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/enrollment-requests': {
+      id: '/admin/enrollment-requests'
+      path: '/enrollment-requests'
+      fullPath: '/admin/enrollment-requests'
+      preLoaderRoute: typeof AdminEnrollmentRequestsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/courses': {
       id: '/admin/courses'
       path: '/courses'
@@ -502,6 +521,7 @@ interface AdminRouteRouteChildren {
   AdminCentersRoute: typeof AdminCentersRoute
   AdminClassesRoute: typeof AdminClassesRouteWithChildren
   AdminCoursesRoute: typeof AdminCoursesRouteWithChildren
+  AdminEnrollmentRequestsRoute: typeof AdminEnrollmentRequestsRoute
   AdminEnrollmentsRoute: typeof AdminEnrollmentsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -511,6 +531,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCentersRoute: AdminCentersRoute,
   AdminClassesRoute: AdminClassesRouteWithChildren,
   AdminCoursesRoute: AdminCoursesRouteWithChildren,
+  AdminEnrollmentRequestsRoute: AdminEnrollmentRequestsRoute,
   AdminEnrollmentsRoute: AdminEnrollmentsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,

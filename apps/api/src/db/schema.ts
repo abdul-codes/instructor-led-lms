@@ -206,6 +206,25 @@ export const refreshTokens = pgTable("refresh_tokens", {
     .defaultNow(),
 });
 
+// --- Enrollment Requests (public "enroll now" applications) ---
+export const enrollmentRequests = pgTable("enrollment_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  courseId: uuid("course_id")
+    .references(() => courses.id)
+    .notNull(),
+  message: text("message"),
+  status: text("status").notNull().default("pending"), // "pending" | "approved" | "rejected"
+  studentId: uuid("student_id").references(() => profiles.id),
+  reviewedBy: uuid("reviewed_by").references(() => profiles.id),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 // --- Types ---
 export type Profile = typeof profiles.$inferSelect;
 export type Center = typeof centers.$inferSelect;
@@ -217,6 +236,7 @@ export type Class = typeof classes.$inferSelect;
 export type ClassEnrollment = typeof classEnrollments.$inferSelect;
 export type CourseMaterial = typeof courseMaterials.$inferSelect;
 export type Submission = typeof submissions.$inferSelect;
+export type EnrollmentRequest = typeof enrollmentRequests.$inferSelect;
 
 export type Question = {
   id: string;

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { Container } from "./Container";
+import { EnrollButton } from "./EnrollDialog";
 
 export function CtaSection() {
   return (
@@ -22,13 +23,17 @@ export function CtaSection() {
             enroll you in a class.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <EnrollButton size="lg" className="h-11 px-5 text-base">
+              Enroll now
+              <ArrowRight />
+            </EnrollButton>
             <Button
               size="lg"
+              variant="outline"
               className="h-11 px-5 text-base"
               render={<Link to="/login" />}
             >
               Sign in
-              <ArrowRight />
             </Button>
           </div>
         </div>

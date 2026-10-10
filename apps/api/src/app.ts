@@ -18,6 +18,8 @@ import submissionRoutes from "./routes/submissions.js";
 import adminRoutes from "./routes/admin.js";
 import uploadRoutes from "./routes/uploads.js";
 import aiRoutes from "./routes/ai.js";
+import publicRoutes from "./routes/public.js";
+import enrollmentRequestRoutes from "./routes/enrollment-requests.js";
 import { logger } from "./lib/logger.js";
 import { apiLimiter, authLimiter } from "./middleware/rateLimit.js";
 
@@ -64,6 +66,8 @@ app.use("/api/submissions", submissionRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/public", publicRoutes);
+app.use("/api/enrollment-requests", enrollmentRequestRoutes);
 
 // --- 404 handler ---
 app.use((_req, res) => {
