@@ -5,6 +5,7 @@ import * as profiles from "../controllers/profiles.controller.js";
 
 const router = Router();
 
+router.patch("/me", requireAuth, profiles.updateMe);
 router.get("/", requireAuth, requireRole("admin"), profiles.listProfiles);
 router.get("/students", requireAuth, requireRole("admin"), profiles.listStudents);
 router.get("/center/:centerId", requireAuth, profiles.listByCenter);

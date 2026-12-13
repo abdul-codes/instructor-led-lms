@@ -211,6 +211,49 @@ export async function resetPassword(req: Request, res: Response) {
   }
 }
 
+// Signed-in users change their own password with the current one as proof.
+export async function changePassword(req: Request, res: Response) {
+  try {
+    const { currentPassword, newPassword } = z
+      .object({
+        currentPassword: z.string().min(1),
+        newPassword: z.string().min(8).max(200),
+      })
+      .parse(req.body);
+
+    const [user] = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.id, req.user!.sub))
+      .limit(1);
+
+    if (!user?.passwordHash) {
+      return res
+        .status(400)
+        .json({ error: "This account has no password yet. Use the invite link instead." });
+    }
+
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: "Current password is incorrect" });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await db
+      .update(profiles)
+      .set({ passwordHash })
+      .where(eq(profiles.id, user.id));
+
+    return res.json({ success: true });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ error: "Invalid input", details: err.errors });
+    }
+    console.error("Change password error:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
 export async function updatePassword(req: Request, res: Response) {
   try {
     const { token, password } = z

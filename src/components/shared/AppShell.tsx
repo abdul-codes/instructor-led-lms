@@ -39,6 +39,7 @@ import {
   Sun,
   Moon,
   Monitor,
+  Settings,
 } from "lucide-react";
 
 const adminNav = [
@@ -88,7 +89,7 @@ function ThemeToggle() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<button className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" />}>
+      <DropdownMenuTrigger render={<button aria-label="Change theme" className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" />}>
         {resolvedTheme === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -173,6 +174,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <ChevronUp className="ml-auto size-4" />
                   </DropdownMenuTrigger>
                 <DropdownMenuContent side="top" className="w-[--radix-dropdown-menu-trigger-width]">
+                  <div className="px-2 py-1.5">
+                    <p className="truncate text-sm font-medium">{profile?.fullName}</p>
+                    <p className="truncate text-xs text-muted-foreground">{profile?.email}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem render={<Link to="/settings" />}>
+                    <Settings className="size-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="size-4" />

@@ -20,6 +20,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut()
   }, [])
 
+  // Apply the profile returned by an edit, so the shell updates without an
+  // extra request (and without racing the auth rate limiter).
+  const updateProfile = useCallback((next: Profile) => {
+    setProfile(next)
+  }, [])
+
   useEffect(() => {
     getSession().then((data) => {
       if (data) {
@@ -31,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ session, profile, loading, login, logout }}>
+    <AuthContext.Provider value={{ session, profile, loading, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   )

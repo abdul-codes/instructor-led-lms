@@ -44,7 +44,7 @@ export function CreateEnrollmentForm({ onSuccess, defaultClassId }: CreateEnroll
   const createEnrollment = useCreateEnrollment();
   const { profile } = useAuth();
   const { data: classes = [] } = useClasses();
-  const { data: students = [] } = useStudents(profile?.centerId);
+  const { data: students = [] } = useStudents(profile?.centerId ?? undefined);
 
   const {
     handleSubmit,

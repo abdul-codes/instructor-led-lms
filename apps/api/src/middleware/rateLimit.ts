@@ -1,11 +1,14 @@
 import rateLimit from "express-rate-limit";
 
-// Strict limiter for auth endpoints (login, refresh, password reset)
+// Strict limiter for credential endpoints (login, refresh, password reset).
+// Session reads (`/me`) and token rotation (`/refresh`, `/logout`) are skipped:
+// they happen during normal navigation and must not count as login attempts.
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 20, // 20 attempts per IP per window
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  skip: (req) => ["/me", "/refresh", "/logout"].includes(req.path),
   message: { error: "Too many attempts, please try again later" },
 });
 

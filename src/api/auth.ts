@@ -1,4 +1,4 @@
-import { apiFetch } from "../lib/apiFetch";
+import { apiFetch, ApiError } from "../lib/apiFetch";
 
 type LoginResponse = {
   session: {
@@ -12,7 +12,7 @@ type LoginResponse = {
     email: string;
     fullName: string;
     role: "admin" | "instructor" | "student";
-    centerId: string;
+    centerId: string | null;
     status: string;
   };
 };
@@ -22,7 +22,7 @@ type ProfileResponse = {
   email: string;
   fullName: string;
   role: "admin" | "instructor" | "student";
-  centerId: string;
+  centerId: string | null;
   status: string;
   createdAt: string;
 };
@@ -58,15 +58,15 @@ export async function getSession() {
   try {
     const profile = await apiFetch<ProfileResponse>("/api/auth/me");
     return { user: { id: profile.id, email: profile.email }, profile };
-  } catch {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+  } catch (error) {
+    // Only forget the session when the server rejects the token. A network
+    // blip or a 5xx must not sign the user out for good.
+    if (error instanceof ApiError && error.status === 401) {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+    }
     return null;
   }
-}
-
-export async function getMyProfile(_userId: string) {
-  return apiFetch<ProfileResponse>("/api/auth/me");
 }
 
 export function onAuthStateChange(
@@ -90,5 +90,15 @@ export async function updatePassword(token: string, password: string) {
   await apiFetch("/api/auth/update-password", {
     method: "POST",
     body: JSON.stringify({ token, password }),
+  });
+}
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+) {
+  await apiFetch("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
   });
 }

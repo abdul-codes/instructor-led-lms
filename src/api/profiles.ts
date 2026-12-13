@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { apiList } from "../lib/apiFetch";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
 export const ProfileSchema = z.object({
   id: z.string(),
   email: z.string(),
   fullName: z.string(),
   role: z.enum(["admin", "instructor", "student"]),
-  centerId: z.string(),
+  // Admins (and users created before a center existed) have no center.
+  centerId: z.string().nullable(),
   status: z.string(),
   createdAt: z.string(),
 });
@@ -19,6 +20,14 @@ function toProfile(raw: Record<string, unknown>): Profile {
 
 export async function getProfiles(): Promise<Profile[]> {
   return apiList("/api/profiles", toProfile);
+}
+
+export async function updateMyProfile(fullName: string): Promise<Profile> {
+  const data = await apiFetch<Record<string, unknown>>("/api/profiles/me", {
+    method: "PATCH",
+    body: JSON.stringify({ fullName }),
+  });
+  return toProfile(data);
 }
 
 export async function getProfilesByCenter(centerId: string): Promise<Profile[]> {

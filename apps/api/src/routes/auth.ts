@@ -10,5 +10,6 @@ router.get("/me", requireAuth, auth.getMe);
 router.post("/refresh", auth.refresh);
 router.post("/reset-password", auth.resetPassword);
 router.post("/update-password", auth.updatePassword);
+router.post("/change-password", requireAuth, auth.changePassword);
 
 export default router;

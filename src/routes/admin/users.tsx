@@ -52,7 +52,11 @@ function UsersPage() {
           </Badge>
         ),
       },
-      { key: "centerId", header: "Center", render: (row) => centerName.get(row.centerId) ?? "—" },
+      {
+        key: "centerId",
+        header: "Center",
+        render: (row) => (row.centerId ? (centerName.get(row.centerId) ?? "—") : "—"),
+      },
       { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     ];
   }, [centers]);
