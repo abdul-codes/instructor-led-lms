@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheckBig } from "lucide-react";
 import { toast } from "sonner";
@@ -57,7 +57,7 @@ export function EnrollDialog({
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
@@ -71,7 +71,7 @@ export function EnrollDialog({
     },
   });
 
-  const courseValue = watch("courseId");
+  const courseValue = useWatch({ control, name: "courseId" });
 
   // Preselect the first course once the catalog loads (if none chosen).
   useEffect(() => {

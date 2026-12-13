@@ -203,6 +203,8 @@ function CodePreview({
 
   useEffect(() => {
     let cancelled = false;
+    // Reset the preview while the new file loads.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCode(null);
     setError(false);
     setTruncated(false);

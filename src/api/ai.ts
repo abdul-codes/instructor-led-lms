@@ -17,6 +17,16 @@ export interface GeneratedQuestion {
   points: number;
 }
 
+// The API returns question fields in snake_case.
+interface RawGeneratedQuestion {
+  id: string;
+  type: GeneratedQuestion["type"];
+  question: string;
+  options?: string[];
+  correct_answer: string;
+  points: number;
+}
+
 // Generate quiz questions via AI
 export async function generateQuizQuestions(
   input: GenerateQuizRequest,
@@ -37,9 +47,9 @@ export async function generateQuizQuestions(
     throw new Error(error.error || error.details || "Failed to generate questions");
   }
 
-  const data = await res.json();
+  const data = (await res.json()) as { questions: RawGeneratedQuestion[] };
   return {
-    questions: data.questions.map((q: any) => ({
+    questions: data.questions.map((q) => ({
       id: q.id,
       type: q.type,
       question: q.question,

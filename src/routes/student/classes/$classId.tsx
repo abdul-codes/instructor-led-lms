@@ -32,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { isSafeUrl } from "@/lib/url";
 import type { Quiz, Question } from "@/api/quizzes";
 import type { SubmissionWithResults } from "@/api/submissions";
+import type { Lesson } from "@/api/lessons";
+import type { Module } from "@/api/modules";
 import { useMyClasses } from "@/hooks/useClasses";
 import { useAuth } from "@/auth/useAuth";
 import { useAttemptSummary, useSubmitQuiz } from "@/hooks/useSubmissions";
@@ -64,7 +66,7 @@ function StudentClassPage() {
   const { data: courseModules = [], isLoading: modulesDataLoading } = useModules(course?.id);
   const { data: materials = [] } = useMaterials(classId);
   const [selectedWeek, setSelectedWeek] = useState(currentWeek);
-  const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
 
   const weekMaterials = materials.filter((m) => m.weekNumber === selectedWeek);
@@ -175,7 +177,7 @@ function StudentClassPage() {
   );
 }
 
-function ModuleList({ modules, currentWeek, onLessonClick, onQuizClick }: { modules: any[]; currentWeek: number; onLessonClick: (lesson: any) => void; onQuizClick: (quiz: Quiz) => void }) {
+function ModuleList({ modules, currentWeek, onLessonClick, onQuizClick }: { modules: Module[]; currentWeek: number; onLessonClick: (lesson: Lesson) => void; onQuizClick: (quiz: Quiz) => void }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   function toggle(id: string) {
@@ -211,7 +213,7 @@ function ModuleList({ modules, currentWeek, onLessonClick, onQuizClick }: { modu
   );
 }
 
-function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, onQuizClick }: { module: any; currentWeek: number; isExpanded: boolean; onToggle: () => void; onLessonClick: (lesson: any) => void; onQuizClick: (quiz: Quiz) => void }) {
+function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, onQuizClick }: { module: Module; currentWeek: number; isExpanded: boolean; onToggle: () => void; onLessonClick: (lesson: Lesson) => void; onQuizClick: (quiz: Quiz) => void }) {
   const { data: lessons = [] } = useLessons(module.id);
   const { data: quizzes = [] } = useQuizzes(module.id);
 
@@ -220,7 +222,7 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
   // not locked forever just because the module has no lessons.
   const moduleWeek =
     lessons.length > 0
-      ? Math.min(...lessons.map((lesson: any) => lesson.weekNumber))
+      ? Math.min(...lessons.map((lesson) => lesson.weekNumber))
       : (module.sequenceOrder ?? 0) + 1;
 
   return (
@@ -239,7 +241,7 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
         </CollapsibleTrigger>
         <CollapsibleContent>
           <CardContent className="space-y-2 pt-0 pb-4">
-            {lessons.map((lesson: any) => {
+            {lessons.map((lesson) => {
               const isUnlocked = lesson.weekNumber <= currentWeek;
               return (
                 <button
@@ -291,7 +293,7 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
   );
 }
 
-function LessonViewer({ lesson, open, onOpenChange }: { lesson: any; open: boolean; onOpenChange: (v: boolean) => void }) {
+function LessonViewer({ lesson, open, onOpenChange }: { lesson: Lesson | null; open: boolean; onOpenChange: (v: boolean) => void }) {
   if (!lesson) return null;
 
   const kind = getPreviewKind(lesson.contentType, lesson.contentUrl, !!lesson.contentBody);
@@ -360,6 +362,8 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
   // Fresh state each time the dialog opens or a different quiz is picked.
   useEffect(() => {
     if (!open) return;
+    // Reset local attempt state when the dialog opens or the quiz changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAnswers({});
     setResult(null);
     setStarted(false);
@@ -369,6 +373,8 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
   // Start the clock only while an attempt is in progress.
   useEffect(() => {
     if (!open || !started || result) return;
+    // Initialise the countdown when an attempt starts.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSecondsLeft(quizTimeLimit != null ? quizTimeLimit * 60 : null);
   }, [open, started, result, quizId, quizTimeLimit]);
 
@@ -390,6 +396,8 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
     if (!open || !started || result || secondsLeft === null) return;
     if (secondsLeft <= 0) {
       if (timeUp) return;
+      // Countdown reached zero: flag it before submitting.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTimeUp(true);
       void handleSubmit();
       return;

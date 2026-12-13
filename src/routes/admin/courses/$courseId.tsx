@@ -23,7 +23,7 @@ import type { Course } from "@/api/courses";
 import type { Module } from "@/api/modules";
 import type { Lesson } from "@/api/lessons";
 import type { Quiz, Question, QuestionType } from "@/api/quizzes";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -203,8 +203,8 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
     contentBody: z.string().optional(),
     weekNumber: z.number().min(1).max(course.durationWeeks),
   });
-  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { title: lesson?.title ?? "", contentType: lesson?.contentType ?? "text", contentUrl: lesson?.contentUrl ?? "", contentBody: lesson?.contentBody ?? "", weekNumber: lesson?.weekNumber ?? 1 } });
-  const contentType = watch("contentType");
+  const { register, handleSubmit, setValue, control, reset, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { title: lesson?.title ?? "", contentType: lesson?.contentType ?? "text", contentUrl: lesson?.contentUrl ?? "", contentBody: lesson?.contentBody ?? "", weekNumber: lesson?.weekNumber ?? 1 } });
+  const contentType = useWatch({ control, name: "contentType" });
 
   async function onSubmit(values: z.infer<typeof schema>) {
     if (isEditing) {

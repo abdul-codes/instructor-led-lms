@@ -9,8 +9,13 @@ type Profile = {
   status: string
 }
 
+type Session = {
+  id: string
+  email: string
+}
+
 type AuthContextType = {
-  session: any
+  session: Session | null
   profile: Profile | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
@@ -18,7 +23,7 @@ type AuthContextType = {
   updateProfile: (profile: Profile) => void
 }
 
-export type { Profile, AuthContextType }
+export type { Profile, Session, AuthContextType }
 
 export const AuthContext = createContext<AuthContextType>({
   session: null,

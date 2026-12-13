@@ -1,10 +1,10 @@
 // src/auth/AuthContext.tsx
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { getSession, signIn, signOut } from '../api/auth'
-import { AuthContext, type Profile } from './auth-context'
+import { AuthContext, type Profile, type Session } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<any>(null)
+  const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
 

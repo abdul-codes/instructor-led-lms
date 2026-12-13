@@ -37,10 +37,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { isSafeUrl } from "@/lib/url";
 import { Trash2, Upload, FileText, Video, Link as LinkIcon, Presentation, ChevronDown, ChevronRight, ArrowLeft, Users } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Quiz } from "@/api/quizzes";
+import type { Lesson } from "@/api/lessons";
+import type { Module } from "@/api/modules";
+import type { CourseMaterial } from "@/api/course-materials";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/instructor/classes/$classId")({
@@ -77,8 +80,8 @@ function InstructorClassPage() {
   const totalWeeks = course?.durationWeeks ?? 1;
 
   const schema = z.object({ title: z.string().min(1), materialType: z.string().min(1), fileUrl: z.string().min(1) });
-  const { register, handleSubmit, setValue, watch, reset } = useForm({ resolver: zodResolver(schema), defaultValues: { title: "", materialType: "pdf", fileUrl: "" } });
-  const materialTypeValue = watch("materialType");
+  const { register, handleSubmit, setValue, control, reset } = useForm({ resolver: zodResolver(schema), defaultValues: { title: "", materialType: "pdf", fileUrl: "" } });
+  const materialTypeValue = useWatch({ control, name: "materialType" });
 
   async function onSubmitUpload(values: z.infer<typeof schema>) {
     await createMaterial.mutateAsync({
@@ -86,8 +89,8 @@ function InstructorClassPage() {
       weekNumber: selectedWeek,
       title: values.title,
       fileUrl: values.fileUrl,
-      materialType: values.materialType as any,
-      uploadedBy: session?.user?.id ?? "",
+      materialType: values.materialType as CourseMaterial["materialType"],
+      uploadedBy: session?.id ?? "",
     });
     reset();
     setUploadOpen(false);
@@ -291,7 +294,7 @@ function InstructorClassPage() {
 
 function InstructorCourseContent({ courseId }: { courseId: string }) {
   const { data: modules = [], isLoading } = useModules(courseId);
-  const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
   if (isLoading) return <div className="flex justify-center py-6"><Spinner className="size-5" /></div>;
   if (modules.length === 0) return <p className="text-sm text-muted-foreground py-6">No modules added yet.</p>;
@@ -310,7 +313,7 @@ function InstructorCourseContent({ courseId }: { courseId: string }) {
   );
 }
 
-function LessonPreviewDialog({ lesson, open, onOpenChange }: { lesson: any; open: boolean; onOpenChange: (v: boolean) => void }) {
+function LessonPreviewDialog({ lesson, open, onOpenChange }: { lesson: Lesson | null; open: boolean; onOpenChange: (v: boolean) => void }) {
   if (!lesson) return null;
 
   const kind = getPreviewKind(lesson.contentType, lesson.contentUrl, !!lesson.contentBody);
@@ -351,7 +354,7 @@ function LessonPreviewDialog({ lesson, open, onOpenChange }: { lesson: any; open
   );
 }
 
-function InstructorModuleCard({ module, onLessonClick }: { module: any; onLessonClick: (lesson: any) => void }) {
+function InstructorModuleCard({ module, onLessonClick }: { module: Module; onLessonClick: (lesson: Lesson) => void }) {
   const { data: lessons = [] } = useLessons(module.id);
   const { data: quizzes = [] } = useQuizzes(module.id);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -373,7 +376,7 @@ function InstructorModuleCard({ module, onLessonClick }: { module: any; onLesson
         </CollapsibleTrigger>
         <CollapsibleContent>
           <CardContent className="space-y-2 pt-0 pb-4">
-            {lessons.map((lesson: any) => (
+            {lessons.map((lesson) => (
               <button
                 key={lesson.id}
                 onClick={() => onLessonClick(lesson)}
