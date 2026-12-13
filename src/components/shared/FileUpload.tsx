@@ -25,14 +25,12 @@ function isTypeAllowed(file: File, accept?: string): boolean {
 }
 
 type FileUploadProps = {
-  bucket: string;
-  folder: string;
   onUpload: (url: string) => void;
   accept?: string;
   maxSizeMB?: number;
 };
 
-export function FileUpload({ bucket, folder, onUpload, accept, maxSizeMB = DEFAULT_MAX_SIZE_MB }: FileUploadProps) {
+export function FileUpload({ onUpload, accept, maxSizeMB = DEFAULT_MAX_SIZE_MB }: FileUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,8 +56,7 @@ export function FileUpload({ bucket, folder, onUpload, accept, maxSizeMB = DEFAU
     setFileName(file.name);
 
     try {
-      const path = `${folder}/${Date.now()}_${file.name}`;
-      const url = await uploadFile(bucket, path, file);
+      const url = await uploadFile(file);
       onUpload(url);
     } catch (err) {
       setError("Upload failed. Please try again.");

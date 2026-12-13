@@ -4,6 +4,7 @@ import { useClasses } from "@/hooks/useClasses";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatDateOnly } from "@/lib/date";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +30,7 @@ function ClassesPage() {
 
   const columns: Column<Class>[] = [
     {
-      key: "class_name",
+      key: "className",
       header: "Class Name",
       render: (row) => (
         <Link
@@ -37,11 +38,11 @@ function ClassesPage() {
           params={{ classId: row.id }}
           className="font-medium text-foreground hover:underline"
         >
-          {row.class_name}
+          {row.className}
         </Link>
       ),
     },
-    { key: "start_date", header: "Start Date", render: (row) => new Date(row.start_date).toLocaleDateString() },
+    { key: "startDate", header: "Start Date", render: (row) => formatDateOnly(row.startDate) },
     { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
@@ -86,7 +87,7 @@ function ClassesPage() {
         emptyIcon={<GraduationCap className="size-10 text-muted-foreground/30" />}
         showNumber
         searchPlaceholder="Search classes..."
-        searchKeys={["class_name"]}
+        searchKeys={["className"]}
       />
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

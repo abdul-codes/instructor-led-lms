@@ -31,14 +31,14 @@ function UsersPage() {
     const centerName = new Map(centers.map((c) => [c.id, c.name]));
     return [
       {
-        key: "full_name",
+        key: "fullName",
         header: "Name",
         render: (row) => (
           <div className="flex items-center gap-2">
             <div className="flex size-7 items-center justify-center rounded-full bg-muted text-xs font-medium">
-              {row.full_name?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+              {row.fullName?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
             </div>
-            <span className="font-medium">{row.full_name}</span>
+            <span className="font-medium">{row.fullName}</span>
           </div>
         ),
       },
@@ -52,7 +52,11 @@ function UsersPage() {
           </Badge>
         ),
       },
-      { key: "center_id", header: "Center", render: (row) => centerName.get(row.center_id) ?? "—" },
+      {
+        key: "centerId",
+        header: "Center",
+        render: (row) => (row.centerId ? (centerName.get(row.centerId) ?? "—") : "—"),
+      },
       { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     ];
   }, [centers]);
@@ -89,7 +93,7 @@ function UsersPage() {
         emptyIcon={<Users className="size-10 text-muted-foreground/30" />}
         showNumber
         searchPlaceholder="Search users..."
-        searchKeys={["full_name", "email", "role"]}
+        searchKeys={["fullName", "email", "role"]}
       />
     </div>
   );

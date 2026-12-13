@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/auth/useAuth";
 import { useStudentEnrollments } from "@/hooks/useEnrollments";
-import { useClasses } from "@/hooks/useClasses";
+import { useMyClasses } from "@/hooks/useClasses";
 import { useCourses } from "@/hooks/useCourses";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatDateOnly } from "@/lib/date";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -16,14 +17,14 @@ export const Route = createFileRoute("/student/")({
 function StudentDashboard() {
   const { profile } = useAuth();
   const { data: enrollments = [], isLoading: enrollmentsLoading } = useStudentEnrollments(profile?.id);
-  const { data: classes = [], isLoading: classesLoading } = useClasses();
+  const { data: classes = [], isLoading: classesLoading } = useMyClasses();
   const { data: courses = [], isLoading: coursesLoading } = useCourses();
 
   const isLoading = enrollmentsLoading || classesLoading || coursesLoading;
 
   const enrolledClasses = enrollments.map((enrollment) => {
-    const cls = classes.find((c) => c.id === enrollment.class_id);
-    const course = cls ? courses.find((cr) => cr.id === cls.course_id) : null;
+    const cls = classes.find((c) => c.id === enrollment.classId);
+    const course = cls ? courses.find((cr) => cr.id === cls.courseId) : null;
     return {
       enrollment,
       class: cls,
@@ -35,7 +36,7 @@ function StudentDashboard() {
     <div className="space-y-8">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">
-          Welcome back, {profile?.full_name?.split(" ")[0] ?? "Student"}
+          Welcome back, {profile?.fullName?.split(" ")[0] ?? "Student"}
         </h1>
         <p className="text-sm text-muted-foreground">
           View your enrolled classes and course materials.
@@ -59,7 +60,7 @@ function StudentDashboard() {
             <Card key={enrollment.id} className="group hover:shadow-md transition-all duration-200">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
-                  <CardTitle className="text-base">{cls?.class_name}</CardTitle>
+                  <CardTitle className="text-base">{cls?.className}</CardTitle>
                   <StatusBadge status={enrollment.status} />
                 </div>
               </CardHeader>
@@ -71,18 +72,18 @@ function StudentDashboard() {
                   </div>
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Calendar className="size-3.5" />
-                    <span>{cls?.start_date ? new Date(cls.start_date).toLocaleDateString() : "—"}</span>
+                    <span>{formatDateOnly(cls?.startDate)}</span>
                   </div>
                 </div>
 
                 {course && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Duration</span>
-                    <span className="font-medium">{course.duration_weeks} weeks</span>
+                    <span className="font-medium">{course.durationWeeks} weeks</span>
                   </div>
                 )}
 
-                <Button variant="outline" size="sm" className="w-full" render={<Link to="/student/classes/$classId" params={{ classId: enrollment.class_id }} />}>
+                <Button variant="outline" size="sm" className="w-full" render={<Link to="/student/classes/$classId" params={{ classId: enrollment.classId }} />}>
                   View Class
                   <ArrowRight className="size-3 ml-1" />
                 </Button>

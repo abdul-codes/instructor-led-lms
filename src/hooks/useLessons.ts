@@ -22,7 +22,7 @@ export function useCreateLesson() {
   return useMutation({
     mutationFn: createLesson,
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["lessons", variables.module_id] });
+      queryClient.invalidateQueries({ queryKey: ["lessons", variables.moduleId] });
     },
   });
 }

@@ -22,8 +22,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const schema = z.object({
-  class_id: z.string().min(1, "Class is required"),
-  student_id: z.string().min(1, "Student is required"),
+  classId: z.string().min(1, "Class is required"),
+  studentId: z.string().min(1, "Student is required"),
   status: z.enum(["active", "dropped", "completed"]),
 });
 
@@ -44,7 +44,7 @@ export function CreateEnrollmentForm({ onSuccess, defaultClassId }: CreateEnroll
   const createEnrollment = useCreateEnrollment();
   const { profile } = useAuth();
   const { data: classes = [] } = useClasses();
-  const { data: students = [] } = useStudents(profile?.center_id);
+  const { data: students = [] } = useStudents(profile?.centerId ?? undefined);
 
   const {
     handleSubmit,
@@ -54,17 +54,17 @@ export function CreateEnrollmentForm({ onSuccess, defaultClassId }: CreateEnroll
     reset,
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { class_id: defaultClassId ?? "", student_id: "", status: "active" },
+    defaultValues: { classId: defaultClassId ?? "", studentId: "", status: "active" },
   });
 
-  const classValue = useWatch({ control, name: "class_id" });
-  const studentValue = useWatch({ control, name: "student_id" });
+  const classValue = useWatch({ control, name: "classId" });
+  const studentValue = useWatch({ control, name: "studentId" });
   const statusValue = useWatch({ control, name: "status" });
 
   async function onSubmit(values: FormValues) {
     try {
       await createEnrollment.mutateAsync(values);
-      reset({ class_id: defaultClassId ?? "", student_id: "", status: "active" });
+      reset({ classId: defaultClassId ?? "", studentId: "", status: "active" });
       toast.success("Student enrolled successfully");
       onSuccess?.();
     } catch (error) {
@@ -76,38 +76,38 @@ export function CreateEnrollmentForm({ onSuccess, defaultClassId }: CreateEnroll
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <FieldGroup>
         {!defaultClassId && (
-          <Field data-invalid={!!errors.class_id}>
+          <Field data-invalid={!!errors.classId}>
             <FieldLabel>Class</FieldLabel>
-            <Select value={classValue} onValueChange={(v) => v && setValue("class_id", v)}>
-              <SelectTrigger aria-invalid={!!errors.class_id}>
+            <Select value={classValue} onValueChange={(v) => v && setValue("classId", v)}>
+              <SelectTrigger aria-invalid={!!errors.classId}>
                 <span className={cn(!classValue && "text-muted-foreground")}>
-                  {classValue ? classes.find((c) => c.id === classValue)?.class_name ?? "Select class" : "Select class"}
+                  {classValue ? classes.find((c) => c.id === classValue)?.className ?? "Select class" : "Select class"}
                 </span>
               </SelectTrigger>
               <SelectContent>
                 {classes.map((cls) => (
-                  <SelectItem key={cls.id} value={cls.id}>{cls.class_name}</SelectItem>
+                  <SelectItem key={cls.id} value={cls.id}>{cls.className}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <FieldError errors={errors.class_id ? [errors.class_id] : []} />
+            <FieldError errors={errors.classId ? [errors.classId] : []} />
           </Field>
         )}
-        <Field data-invalid={!!errors.student_id}>
+        <Field data-invalid={!!errors.studentId}>
           <FieldLabel>Student</FieldLabel>
-          <Select value={studentValue} onValueChange={(v) => v && setValue("student_id", v)}>
-            <SelectTrigger aria-invalid={!!errors.student_id}>
+          <Select value={studentValue} onValueChange={(v) => v && setValue("studentId", v)}>
+            <SelectTrigger aria-invalid={!!errors.studentId}>
               <span className={cn(!studentValue && "text-muted-foreground")}>
-                {studentValue ? students.find((s) => s.id === studentValue)?.full_name ?? "Select student" : "Select student"}
+                {studentValue ? students.find((s) => s.id === studentValue)?.fullName ?? "Select student" : "Select student"}
               </span>
             </SelectTrigger>
             <SelectContent>
               {students.map((student) => (
-                <SelectItem key={student.id} value={student.id}>{student.full_name}</SelectItem>
+                <SelectItem key={student.id} value={student.id}>{student.fullName}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <FieldError errors={errors.student_id ? [errors.student_id] : []} />
+          <FieldError errors={errors.studentId ? [errors.studentId] : []} />
         </Field>
         <Field>
           <FieldLabel>Status</FieldLabel>

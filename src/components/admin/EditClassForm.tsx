@@ -24,11 +24,11 @@ import { cn } from "@/lib/utils";
 import type { Class } from "@/api/classes";
 
 const schema = z.object({
-  class_name: z.string().min(1, "Class name is required"),
-  course_id: z.string().min(1, "Course is required"),
-  center_id: z.string().min(1, "Center is required"),
-  instructor_id: z.string().min(1, "Instructor is required"),
-  start_date: z.string().min(1, "Start date is required"),
+  className: z.string().min(1, "Class name is required"),
+  courseId: z.string().min(1, "Course is required"),
+  centerId: z.string().min(1, "Center is required"),
+  instructorId: z.string().min(1, "Instructor is required"),
+  startDate: z.string().min(1, "Start date is required"),
   status: z.string().min(1, "Status is required"),
 });
 
@@ -62,18 +62,18 @@ export function EditClassForm({ classItem, onSuccess }: EditClassFormProps) {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      class_name: classItem.class_name,
-      course_id: classItem.course_id,
-      center_id: classItem.center_id,
-      instructor_id: classItem.instructor_id,
-      start_date: classItem.start_date,
+      className: classItem.className,
+      courseId: classItem.courseId,
+      centerId: classItem.centerId,
+      instructorId: classItem.instructorId,
+      startDate: classItem.startDate,
       status: classItem.status,
     },
   });
 
-  const courseValue = useWatch({ control, name: "course_id" });
-  const centerValue = useWatch({ control, name: "center_id" });
-  const instructorValue = useWatch({ control, name: "instructor_id" });
+  const courseValue = useWatch({ control, name: "courseId" });
+  const centerValue = useWatch({ control, name: "centerId" });
+  const instructorValue = useWatch({ control, name: "instructorId" });
   const statusValue = useWatch({ control, name: "status" });
 
   async function onSubmit(values: FormValues) {
@@ -90,15 +90,15 @@ export function EditClassForm({ classItem, onSuccess }: EditClassFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <FieldGroup>
         {formError && <FieldError errors={[{ message: formError }]} />}
-        <Field data-invalid={!!errors.class_name}>
-          <FieldLabel htmlFor="class_name">Class Name</FieldLabel>
-          <Input id="class_name" aria-invalid={!!errors.class_name} {...register("class_name")} />
-          <FieldError errors={errors.class_name ? [errors.class_name] : []} />
+        <Field data-invalid={!!errors.className}>
+          <FieldLabel htmlFor="className">Class Name</FieldLabel>
+          <Input id="className" aria-invalid={!!errors.className} {...register("className")} />
+          <FieldError errors={errors.className ? [errors.className] : []} />
         </Field>
-        <Field data-invalid={!!errors.course_id}>
+        <Field data-invalid={!!errors.courseId}>
           <FieldLabel>Course</FieldLabel>
-          <Select value={courseValue} onValueChange={(v) => v && setValue("course_id", v)}>
-            <SelectTrigger aria-invalid={!!errors.course_id}>
+          <Select value={courseValue} onValueChange={(v) => v && setValue("courseId", v)}>
+            <SelectTrigger aria-invalid={!!errors.courseId}>
               <span className={cn(!courseValue && "text-muted-foreground")}>
                 {courseValue ? courses.find((c) => c.id === courseValue)?.title ?? "Select course" : "Select course"}
               </span>
@@ -109,12 +109,12 @@ export function EditClassForm({ classItem, onSuccess }: EditClassFormProps) {
               ))}
             </SelectContent>
           </Select>
-          <FieldError errors={errors.course_id ? [errors.course_id] : []} />
+          <FieldError errors={errors.courseId ? [errors.courseId] : []} />
         </Field>
-        <Field data-invalid={!!errors.center_id}>
+        <Field data-invalid={!!errors.centerId}>
           <FieldLabel>Center</FieldLabel>
-          <Select value={centerValue} onValueChange={(v) => v && setValue("center_id", v)}>
-            <SelectTrigger aria-invalid={!!errors.center_id}>
+          <Select value={centerValue} onValueChange={(v) => v && setValue("centerId", v)}>
+            <SelectTrigger aria-invalid={!!errors.centerId}>
               <span className={cn(!centerValue && "text-muted-foreground")}>
                 {centerValue ? centers.find((c) => c.id === centerValue)?.name ?? "Select center" : "Select center"}
               </span>
@@ -125,28 +125,28 @@ export function EditClassForm({ classItem, onSuccess }: EditClassFormProps) {
               ))}
             </SelectContent>
           </Select>
-          <FieldError errors={errors.center_id ? [errors.center_id] : []} />
+          <FieldError errors={errors.centerId ? [errors.centerId] : []} />
         </Field>
-        <Field data-invalid={!!errors.instructor_id}>
+        <Field data-invalid={!!errors.instructorId}>
           <FieldLabel>Instructor</FieldLabel>
-          <Select value={instructorValue} onValueChange={(v) => v && setValue("instructor_id", v)}>
-            <SelectTrigger aria-invalid={!!errors.instructor_id}>
+          <Select value={instructorValue} onValueChange={(v) => v && setValue("instructorId", v)}>
+            <SelectTrigger aria-invalid={!!errors.instructorId}>
               <span className={cn(!instructorValue && "text-muted-foreground")}>
-                {instructorValue ? instructors.find((i) => i.id === instructorValue)?.full_name ?? "Select instructor" : "Select instructor"}
+                {instructorValue ? instructors.find((i) => i.id === instructorValue)?.fullName ?? "Select instructor" : "Select instructor"}
               </span>
             </SelectTrigger>
             <SelectContent>
               {instructors.map((instructor) => (
-                <SelectItem key={instructor.id} value={instructor.id}>{instructor.full_name}</SelectItem>
+                <SelectItem key={instructor.id} value={instructor.id}>{instructor.fullName}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <FieldError errors={errors.instructor_id ? [errors.instructor_id] : []} />
+          <FieldError errors={errors.instructorId ? [errors.instructorId] : []} />
         </Field>
-        <Field data-invalid={!!errors.start_date}>
-          <FieldLabel htmlFor="start_date">Start Date</FieldLabel>
-          <Input id="start_date" type="date" aria-invalid={!!errors.start_date} {...register("start_date")} />
-          <FieldError errors={errors.start_date ? [errors.start_date] : []} />
+        <Field data-invalid={!!errors.startDate}>
+          <FieldLabel htmlFor="startDate">Start Date</FieldLabel>
+          <Input id="startDate" type="date" aria-invalid={!!errors.startDate} {...register("startDate")} />
+          <FieldError errors={errors.startDate ? [errors.startDate] : []} />
         </Field>
         <Field>
           <FieldLabel>Status</FieldLabel>

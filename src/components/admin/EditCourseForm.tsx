@@ -25,7 +25,7 @@ const schema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().min(1, "Description is required"),
   level: z.string().min(1, "Level is required"),
-  duration_weeks: z.number().min(1, "Duration must be at least 1 week"),
+  durationWeeks: z.number().min(1, "Duration must be at least 1 week"),
   status: z.enum(["draft", "published"]),
 });
 
@@ -48,7 +48,7 @@ export function EditCourseForm({ course, onSuccess }: EditCourseFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { title: course.title, description: course.description, level: course.level, duration_weeks: course.duration_weeks, status: course.status },
+    defaultValues: { title: course.title, description: course.description, level: course.level, durationWeeks: course.durationWeeks, status: course.status },
   });
 
   const levelValue = useWatch({ control, name: "level" });
@@ -57,7 +57,7 @@ export function EditCourseForm({ course, onSuccess }: EditCourseFormProps) {
   async function onSubmit(values: FormValues) {
     setFormError(null);
     try {
-      await updateCourse.mutateAsync({ id: course.id, data: { ...values, created_by: course.created_by } });
+      await updateCourse.mutateAsync({ id: course.id, data: { ...values, createdBy: course.createdBy } });
       onSuccess?.();
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Failed to update course");
@@ -92,10 +92,10 @@ export function EditCourseForm({ course, onSuccess }: EditCourseFormProps) {
           </Select>
           <FieldError errors={errors.level ? [errors.level] : []} />
         </Field>
-        <Field data-invalid={!!errors.duration_weeks}>
-          <FieldLabel htmlFor="duration_weeks">Duration (weeks)</FieldLabel>
-          <Input id="duration_weeks" type="number" min={1} aria-invalid={!!errors.duration_weeks} {...register("duration_weeks", { valueAsNumber: true })} />
-          <FieldError errors={errors.duration_weeks ? [errors.duration_weeks] : []} />
+        <Field data-invalid={!!errors.durationWeeks}>
+          <FieldLabel htmlFor="durationWeeks">Duration (weeks)</FieldLabel>
+          <Input id="durationWeeks" type="number" min={1} aria-invalid={!!errors.durationWeeks} {...register("durationWeeks", { valueAsNumber: true })} />
+          <FieldError errors={errors.durationWeeks ? [errors.durationWeeks] : []} />
         </Field>
         <Field>
           <FieldLabel>Status</FieldLabel>

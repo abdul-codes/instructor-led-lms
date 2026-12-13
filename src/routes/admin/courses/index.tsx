@@ -42,7 +42,7 @@ function CoursesIndexPage() {
       ),
     },
     { key: "level", header: "Level" },
-    { key: "duration_weeks", header: "Duration", render: (row) => `${row.duration_weeks} weeks` },
+    { key: "durationWeeks", header: "Duration", render: (row) => `${row.durationWeeks} weeks` },
     { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",

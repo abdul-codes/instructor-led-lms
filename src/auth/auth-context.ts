@@ -2,24 +2,34 @@ import { createContext } from 'react'
 
 type Profile = {
   id: string
-  full_name: string
+  email: string
+  fullName: string
   role: 'admin' | 'instructor' | 'student'
-  center_id: string
+  centerId: string | null
   status: string
 }
 
-type AuthContextType = {
-  session: any
-  profile: Profile | null
-  loading: boolean
-  logout: () => Promise<void>
+type Session = {
+  id: string
+  email: string
 }
 
-export type { Profile, AuthContextType }
+type AuthContextType = {
+  session: Session | null
+  profile: Profile | null
+  loading: boolean
+  login: (email: string, password: string) => Promise<void>
+  logout: () => Promise<void>
+  updateProfile: (profile: Profile) => void
+}
+
+export type { Profile, Session, AuthContextType }
 
 export const AuthContext = createContext<AuthContextType>({
   session: null,
   profile: null,
   loading: true,
+  login: async () => {},
   logout: async () => {},
+  updateProfile: () => {},
 })

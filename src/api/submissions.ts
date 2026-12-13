@@ -1,54 +1,95 @@
-import { supabase } from "../lib/supabase";
+import { z } from "zod";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
-export type Submission = {
-  id: string;
-  quiz_id: string;
-  student_id: string;
-  answers: Record<string, string>;
-  score: number | null;
-  submitted_at: string;
-  graded_at: string | null;
+export const SubmissionSchema = z.object({
+  id: z.string(),
+  quizId: z.string(),
+  studentId: z.string(),
+  attemptNumber: z.number(),
+  answers: z.record(z.string(), z.string()),
+  score: z.number().nullable(),
+  passed: z.boolean().nullable(),
+  submittedAt: z.string(),
+  gradedAt: z.string().nullable(),
+});
+
+export type Submission = z.infer<typeof SubmissionSchema>;
+
+export type SubmissionResult = {
+  questionId: string;
+  correct: boolean;
 };
 
+export type SubmissionWithResults = Submission & { results: SubmissionResult[] };
+
+export type AttemptSummary = {
+  best: Submission | null;
+  attemptCount: number;
+};
+
+function toSubmission(raw: Record<string, unknown>): Submission {
+  return SubmissionSchema.parse(raw);
+}
+
+// Staff view: every attempt for a quiz.
 export async function getSubmissionsByQuiz(quizId: string): Promise<Submission[]> {
-  const { data, error } = await supabase
-    .from("submissions")
-    .select("*")
-    .eq("quiz_id", quizId)
-    .order("submitted_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/submissions/quiz/${quizId}`, toSubmission);
 }
 
+// Student view: every attempt for a student (self, or any student for staff).
 export async function getSubmissionsByStudent(studentId: string): Promise<Submission[]> {
-  const { data, error } = await supabase
-    .from("submissions")
-    .select("*")
-    .eq("student_id", studentId)
-    .order("submitted_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/submissions/student/${studentId}`, toSubmission);
 }
 
-export async function getSubmission(quizId: string, studentId: string): Promise<Submission | null> {
-  const { data, error } = await supabase
-    .from("submissions")
-    .select("*")
-    .eq("quiz_id", quizId)
-    .eq("student_id", studentId)
-    .single();
-  if (error && error.code !== "PGRST116") throw error;
-  return data;
+// Best attempt plus the attempt count, used to show "Best: 80% · 2 attempts".
+export async function getAttemptSummary(
+  quizId: string,
+  studentId: string,
+): Promise<AttemptSummary> {
+  const data = await apiFetch<{
+    exists: boolean;
+    submission: Record<string, unknown> | null;
+    attemptCount: number;
+  }>(`/api/submissions/quiz/${quizId}/check/${studentId}`);
+
+  return {
+    best: data.exists && data.submission ? toSubmission(data.submission) : null,
+    attemptCount: data.attemptCount ?? 0,
+  };
 }
 
-export async function createSubmission(submission: Omit<Submission, "id" | "submitted_at" | "graded_at">): Promise<Submission> {
-  const { data, error } = await supabase.from("submissions").insert(submission).select().single();
-  if (error) throw error;
-  return data;
+export async function createSubmission(submission: {
+  quizId: string;
+  studentId: string;
+  answers: Record<string, string>;
+}): Promise<SubmissionWithResults> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/submissions/quiz/${submission.quizId}/submit`,
+    {
+      method: "POST",
+      body: JSON.stringify({ answers: submission.answers }),
+    },
+  );
+
+  const { results, ...raw } = data;
+  return {
+    ...toSubmission(raw),
+    results: Array.isArray(results)
+      ? (results as SubmissionResult[])
+      : [],
+  };
 }
 
-export async function updateSubmission(id: string, updates: Partial<Pick<Submission, "score" | "graded_at">>): Promise<Submission> {
-  const { data, error } = await supabase.from("submissions").update(updates).eq("id", id).select().single();
-  if (error) throw error;
-  return data;
+export async function updateSubmission(
+  id: string,
+  updates: { score: number },
+): Promise<Submission> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/submissions/${id}/grade`,
+    {
+      method: "PUT",
+      body: JSON.stringify(updates),
+    },
+  );
+  return toSubmission(data);
 }

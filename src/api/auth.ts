@@ -1,51 +1,104 @@
-import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
-import { supabase } from "../lib/supabase";
+import { apiFetch, ApiError } from "../lib/apiFetch";
 
-export async function getSession() {
-  const { data, error } = await supabase.auth.getSession();
-  if (error) throw error;
-  return data.session;
-}
+type LoginResponse = {
+  session: {
+    access_token: string;
+    refresh_token: string;
+    expires_at: number;
+  };
+  user: { id: string; email: string };
+  profile: {
+    id: string;
+    email: string;
+    fullName: string;
+    role: "admin" | "instructor" | "student";
+    centerId: string | null;
+    status: string;
+  };
+};
 
-export function onAuthStateChange(
-  callback: (event: AuthChangeEvent, session: Session | null) => void
-) {
-  const { data } = supabase.auth.onAuthStateChange(callback);
-  return () => data.subscription.unsubscribe();
-}
+type ProfileResponse = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: "admin" | "instructor" | "student";
+  centerId: string | null;
+  status: string;
+  createdAt: string;
+};
 
 export async function signIn(email: string, password: string) {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
+  const data = await apiFetch<LoginResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
   });
-  if (error) throw error;
-  return data;
+
+  localStorage.setItem("access_token", data.session.access_token);
+  localStorage.setItem("refresh_token", data.session.refresh_token);
+
+  return {
+    user: data.user,
+    profile: data.profile,
+  };
 }
 
 export async function signOut() {
-  const { error } = await supabase.auth.signOut();
-  if (error) throw error;
+  try {
+    await apiFetch("/api/auth/logout", { method: "POST" });
+  } finally {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+  }
 }
 
-export async function getMyProfile(userId: string) {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", userId)
-    .single();
-  if (error) throw error;
-  return data;
+export async function getSession() {
+  const token = localStorage.getItem("access_token");
+  if (!token) return null;
+
+  try {
+    const profile = await apiFetch<ProfileResponse>("/api/auth/me");
+    return { user: { id: profile.id, email: profile.email }, profile };
+  } catch (error) {
+    // Only forget the session when the server rejects the token. A network
+    // blip or a 5xx must not sign the user out for good.
+    if (error instanceof ApiError && error.status === 401) {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+    }
+    return null;
+  }
+}
+
+export function onAuthStateChange(
+  callback: (event: string, session: { user: { id: string; email: string } } | null) => void
+) {
+  getSession().then((session) => {
+    callback("INITIAL_SESSION", session);
+  });
+
+  return () => {};
 }
 
 export async function resetPassword(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
+  await apiFetch("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
   });
-  if (error) throw error;
 }
 
-export async function updatePassword(password: string) {
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) throw error;
+export async function updatePassword(token: string, password: string) {
+  await apiFetch("/api/auth/update-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+) {
+  await apiFetch("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
 }

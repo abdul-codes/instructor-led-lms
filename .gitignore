@@ -23,3 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Tool directories
+.claude/
+.tanstack/
+
+# Windows artifacts
+nul

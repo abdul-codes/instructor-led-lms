@@ -30,7 +30,7 @@ export function useCreateEnrollment() {
 export function useUpdateEnrollment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<{ class_id: string; student_id: string; status: "active" | "dropped" | "completed" }> }) =>
+    mutationFn: ({ id, data }: { id: string; data: Partial<{ classId: string; studentId: string; status: "active" | "dropped" | "completed" }> }) =>
       updateEnrollment(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["enrollments"] });

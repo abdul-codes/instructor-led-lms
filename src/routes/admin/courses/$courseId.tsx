@@ -2,9 +2,9 @@ import { useState } from "react";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useModules, useCreateModule, useUpdateModule, useDeleteModule, useReorderModules } from "@/hooks/useModules";
 import { useCourse } from "@/hooks/useCourses";
-import { useAuth } from "@/auth/useAuth";
 import { useLessons, useCreateLesson, useUpdateLesson, useDeleteLesson } from "@/hooks/useLessons";
 import { useQuizzes, useCreateQuiz, useUpdateQuiz, useDeleteQuiz } from "@/hooks/useQuizzes";
+import { useGenerateQuiz } from "@/hooks/useAi";
 import { FileUpload } from "@/components/shared/FileUpload";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -18,12 +18,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/u
 import { Field, FieldGroup, FieldLabel, FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, GripVerticalIcon } from "lucide-react";
+import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, GripVerticalIcon, Sparkles } from "lucide-react";
 import type { Course } from "@/api/courses";
 import type { Module } from "@/api/modules";
 import type { Lesson } from "@/api/lessons";
 import type { Quiz, Question, QuestionType } from "@/api/quizzes";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -111,9 +111,9 @@ function ModuleLessons({ moduleId, course }: { moduleId: string; course: Course 
       {lessons.map((lesson) => (
         <div key={lesson.id} className="flex items-center justify-between py-1 px-2 rounded hover:bg-muted">
           <div className="flex items-center gap-2 text-sm">
-            <Badge variant="outline" className="text-xs">{lesson.week_number}</Badge>
+            <Badge variant="outline" className="text-xs">{lesson.weekNumber}</Badge>
             <span>{lesson.title}</span>
-            <Badge variant="secondary" className="text-xs">{lesson.content_type}</Badge>
+            <Badge variant="secondary" className="text-xs">{lesson.contentType}</Badge>
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon-sm" onClick={() => { setEditingLesson(lesson); setLessonOpen(true); }}>
@@ -131,8 +131,8 @@ function ModuleLessons({ moduleId, course }: { moduleId: string; course: Course 
             <Badge variant="default" className="text-xs">Quiz</Badge>
             <span>{quiz.title}</span>
             <Badge variant="secondary" className="text-xs">{quiz.questions.length} questions</Badge>
-            {quiz.time_limit != null && (
-              <Badge variant="outline" className="text-xs">{quiz.time_limit} min</Badge>
+            {quiz.timeLimit != null && (
+              <Badge variant="outline" className="text-xs">{quiz.timeLimit} min</Badge>
             )}
           </button>
           <div className="flex items-center gap-1">
@@ -198,32 +198,32 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
   const isEditing = !!lesson;
   const schema = z.object({
     title: z.string().min(1, "Title is required"),
-    content_type: z.string().min(1, "Type is required"),
-    content_url: z.string().optional(),
-    content_body: z.string().optional(),
-    week_number: z.number().min(1).max(course.duration_weeks),
+    contentType: z.string().min(1, "Type is required"),
+    contentUrl: z.string().optional(),
+    contentBody: z.string().optional(),
+    weekNumber: z.number().min(1).max(course.durationWeeks),
   });
-  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { title: lesson?.title ?? "", content_type: lesson?.content_type ?? "text", content_url: lesson?.content_url ?? "", content_body: lesson?.content_body ?? "", week_number: lesson?.week_number ?? 1 } });
-  const contentType = watch("content_type");
+  const { register, handleSubmit, setValue, control, reset, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { title: lesson?.title ?? "", contentType: lesson?.contentType ?? "text", contentUrl: lesson?.contentUrl ?? "", contentBody: lesson?.contentBody ?? "", weekNumber: lesson?.weekNumber ?? 1 } });
+  const contentType = useWatch({ control, name: "contentType" });
 
   async function onSubmit(values: z.infer<typeof schema>) {
     if (isEditing) {
       await updateLesson.mutateAsync({ id: lesson.id, data: {
         title: values.title,
-        content_type: values.content_type as Lesson["content_type"],
-        content_url: values.content_url || null,
-        content_body: values.content_body || null,
-        week_number: values.week_number,
+        contentType: values.contentType as Lesson["contentType"],
+        contentUrl: values.contentUrl || null,
+        contentBody: values.contentBody || null,
+        weekNumber: values.weekNumber,
       }});
     } else {
       await createLesson.mutateAsync({
-        module_id: moduleId,
+        moduleId: moduleId,
         title: values.title,
-        content_type: values.content_type as Lesson["content_type"],
-        content_url: values.content_url || null,
-        content_body: values.content_body || null,
-        week_number: values.week_number,
-        sequence_order: 0,
+        contentType: values.contentType as Lesson["contentType"],
+        contentUrl: values.contentUrl || null,
+        contentBody: values.contentBody || null,
+        weekNumber: values.weekNumber,
+        sequenceOrder: 0,
       });
     }
     reset();
@@ -239,7 +239,7 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
             <Field><FieldLabel>Title</FieldLabel><Input {...register("title")} /><FieldError errors={errors.title ? [errors.title] : []} /></Field>
             <Field>
               <FieldLabel>Content Type</FieldLabel>
-              <Select value={contentType} onValueChange={(v) => v && setValue("content_type", v)}>
+              <Select value={contentType} onValueChange={(v) => v && setValue("contentType", v)}>
                 <SelectTrigger><span>{contentType}</span></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text">Text</SelectItem>
@@ -252,20 +252,18 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
               </Select>
             </Field>
             {contentType === "text" ? (
-              <Field><FieldLabel>Content</FieldLabel><Textarea {...register("content_body")} rows={4} /></Field>
+              <Field><FieldLabel>Content</FieldLabel><Textarea {...register("contentBody")} rows={4} /></Field>
             ) : (
               <Field>
                 <FieldLabel>File or URL</FieldLabel>
                 <FileUpload
-                  bucket="course-materials"
-                  folder={moduleId}
                   accept={contentType === "video" ? "video/*" : contentType === "doc" ? ".pdf,.doc,.docx,.txt,.md,.csv,.zip" : contentType === "slide" ? ".ppt,.pptx,.pdf" : contentType === "code" ? ".js,.jsx,.ts,.tsx,.mjs,.cjs,.py,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.php,.rb,.sql,.sh,.json,.xml,.html,.css,.yml,.yaml,.txt,.md" : undefined}
-                  onUpload={(url) => setValue("content_url", url)}
+                  onUpload={(url) => setValue("contentUrl", url)}
                 />
-                <Input placeholder="https://..." {...register("content_url")} className="mt-2" />
+                <Input placeholder="https://..." {...register("contentUrl")} className="mt-2" />
               </Field>
             )}
-            <Field><FieldLabel>Week Number (1-{course.duration_weeks})</FieldLabel><Input type="number" min={1} max={course.duration_weeks} {...register("week_number", { valueAsNumber: true })} /></Field>
+            <Field><FieldLabel>Week Number (1-{course.durationWeeks})</FieldLabel><Input type="number" min={1} max={course.durationWeeks} {...register("weekNumber", { valueAsNumber: true })} /></Field>
             <Button type="submit" className="w-full">{isEditing ? "Update Lesson" : "Add Lesson"}</Button>
           </FieldGroup>
         </form>
@@ -278,33 +276,32 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
 function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; moduleId: string; quiz?: Quiz | null; onCreated?: (quiz: Quiz) => void }) {
   const createQuiz = useCreateQuiz();
   const updateQuiz = useUpdateQuiz();
-  const { session } = useAuth();
   const isEditing = !!quiz;
   const schema = z.object({
     title: z.string().min(1, "Title is required"),
-    passing_score: z.number().min(0).max(100),
-    time_limit: z.preprocess(
+    passingScore: z.number().min(0).max(100),
+    timeLimit: z.preprocess(
       (v) => (v === "" || v === undefined || v === null ? undefined : Number(v)),
       z.number().min(1, "Must be at least 1 minute").optional(),
     ),
-    due_date: z.string().optional(),
+    dueDate: z.string().optional(),
   });
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       title: quiz?.title ?? "",
-      passing_score: quiz?.passing_score ?? 60,
-      time_limit: quiz?.time_limit != null ? String(quiz.time_limit) : "",
-      due_date: quiz?.due_date ? quiz.due_date.slice(0, 10) : "",
+      passingScore: quiz?.passingScore ?? 60,
+      timeLimit: quiz?.timeLimit != null ? String(quiz.timeLimit) : "",
+      dueDate: quiz?.dueDate ? quiz.dueDate.slice(0, 10) : "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof schema>) {
     const settings = {
       title: values.title,
-      passing_score: values.passing_score,
-      time_limit: values.time_limit ?? null,
-      due_date: values.due_date?.trim() ? values.due_date : null,
+      passingScore: values.passingScore,
+      timeLimit: values.timeLimit ?? null,
+      dueDate: values.dueDate?.trim() ? values.dueDate : null,
     };
     try {
       if (isEditing && quiz) {
@@ -312,10 +309,9 @@ function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: b
         toast.success("Quiz updated");
       } else {
         const created = await createQuiz.mutateAsync({
-          module_id: moduleId,
+          moduleId: moduleId,
           ...settings,
           questions: [],
-          created_by: session?.user?.id ?? "",
         });
         toast.success("Quiz created — now add questions");
         onCreated?.(created);
@@ -335,10 +331,10 @@ function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: b
           <FieldGroup>
             <Field><FieldLabel>Title</FieldLabel><Input {...register("title")} placeholder="e.g. Week 2 Check-in" /><FieldError errors={errors.title ? [errors.title] : []} /></Field>
             <div className="grid grid-cols-2 gap-4">
-              <Field><FieldLabel>Passing Score (%)</FieldLabel><Input type="number" min={0} max={100} {...register("passing_score", { valueAsNumber: true })} /><FieldError errors={errors.passing_score ? [errors.passing_score] : []} /></Field>
-              <Field><FieldLabel>Time Limit (min)</FieldLabel><Input type="number" min={1} placeholder="No limit" {...register("time_limit")} /><FieldError errors={errors.time_limit ? [errors.time_limit] : []} /></Field>
+              <Field><FieldLabel>Passing Score (%)</FieldLabel><Input type="number" min={0} max={100} {...register("passingScore", { valueAsNumber: true })} /><FieldError errors={errors.passingScore ? [errors.passingScore] : []} /></Field>
+              <Field><FieldLabel>Time Limit (min)</FieldLabel><Input type="number" min={1} placeholder="No limit" {...register("timeLimit")} /><FieldError errors={errors.timeLimit ? [errors.timeLimit] : []} /></Field>
             </div>
-            <Field><FieldLabel>Due Date</FieldLabel><Input type="date" {...register("due_date")} /><FieldError errors={errors.due_date ? [errors.due_date] : []} /></Field>
+            <Field><FieldLabel>Due Date</FieldLabel><Input type="date" {...register("dueDate")} /><FieldError errors={errors.dueDate ? [errors.dueDate] : []} /></Field>
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Saving..." : isEditing ? "Save Changes" : "Add Quiz"}
             </Button>
@@ -352,6 +348,7 @@ function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: b
 // --- Quiz Questions Dialog ---
 function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOpenChange: (v: boolean) => void; quiz: Quiz | null }) {
   const updateQuiz = useUpdateQuiz();
+  const generateQuiz = useGenerateQuiz();
   const [questions, setQuestions] = useState<Question[]>(quiz?.questions ?? []);
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [questionType, setQuestionType] = useState<QuestionType>("multiple_choice");
@@ -359,6 +356,12 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
   const [options, setOptions] = useState<string[]>(["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [points, setPoints] = useState(1);
+
+  // AI generation state
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
+  const [aiQuestionCount, setAiQuestionCount] = useState(10);
+  const [aiDifficulty, setAiDifficulty] = useState<"beginner" | "intermediate" | "advanced">("intermediate");
+  const [aiQuestionTypes, setAiQuestionTypes] = useState<string[]>(["multiple_choice", "true_false", "short_answer"]);
 
   function resetForm() {
     setEditingQuestionId(null);
@@ -387,7 +390,7 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
       id: editingQuestionId ?? crypto.randomUUID(),
       type: questionType,
       question: questionText.trim(),
-      correct_answer: correctAnswer.trim(),
+      correctAnswer: correctAnswer.trim(),
       points,
       ...(questionType === "multiple_choice" ? { options: options.filter((o) => o.trim()) } : {}),
     };
@@ -410,7 +413,7 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
     setQuestionType(q.type);
     setQuestionText(q.question);
     setOptions(q.type === "multiple_choice" && q.options ? [...q.options, "", "", "", ""].slice(0, 4) : ["", "", "", ""]);
-    setCorrectAnswer(q.correct_answer);
+    setCorrectAnswer(q.correctAnswer ?? "");
     setPoints(q.points);
   }
 
@@ -419,6 +422,35 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
     if (await persist(questions.filter((q) => q.id !== questionId))) {
       if (editingQuestionId === questionId) resetForm();
       toast.success("Question removed");
+    }
+  }
+
+  async function handleGenerateAI() {
+    if (!quiz) return;
+    try {
+      const result = await generateQuiz.mutateAsync({
+        title: quiz.title,
+        moduleId: quiz.moduleId,
+        questionCount: aiQuestionCount,
+        questionTypes: aiQuestionTypes,
+        difficulty: aiDifficulty,
+      });
+
+      const newQuestions: Question[] = result.questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correctAnswer,
+        points: q.points,
+      }));
+
+      if (await persist([...questions, ...newQuestions])) {
+        toast.success(`Generated ${newQuestions.length} questions`);
+        setAiDialogOpen(false);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "AI generation failed");
     }
   }
 
@@ -444,7 +476,7 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
                         Options: {q.options.join(" | ")}
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">Answer: {q.correct_answer}</p>
+                    <p className="text-xs text-muted-foreground">Answer: {q.correctAnswer}</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <Button variant="ghost" size="icon-sm" title="Edit question" onClick={() => startEdit(q)}>
@@ -461,8 +493,64 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
         )}
 
         {questions.length === 0 && (
-          <p className="text-sm text-muted-foreground">No questions yet. Add your first question below.</p>
+          <p className="text-sm text-muted-foreground">No questions yet. Add your first question below, or generate with AI.</p>
         )}
+
+        <div className="flex gap-2 mb-4">
+          <Button variant="outline" size="sm" onClick={() => setAiDialogOpen(true)} disabled={generateQuiz.isPending}>
+            <Sparkles className="size-3 mr-1" />
+            {generateQuiz.isPending ? "Generating..." : "Generate with AI"}
+          </Button>
+        </div>
+
+        {/* AI Generation Options Dialog */}
+        <Dialog open={aiDialogOpen} onOpenChange={setAiDialogOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader><DialogTitle>Generate Quiz with AI</DialogTitle></DialogHeader>
+            <div className="space-y-4">
+              <Field>
+                <FieldLabel>Number of Questions</FieldLabel>
+                <Input type="number" min={1} max={20} value={aiQuestionCount} onChange={(e) => setAiQuestionCount(Number(e.target.value))} />
+              </Field>
+              <Field>
+                <FieldLabel>Difficulty</FieldLabel>
+                <Select value={aiDifficulty} onValueChange={(v) => v && setAiDifficulty(v as "beginner" | "intermediate" | "advanced")}>
+                  <SelectTrigger><span>{aiDifficulty}</span></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="beginner">Beginner</SelectItem>
+                    <SelectItem value="intermediate">Intermediate</SelectItem>
+                    <SelectItem value="advanced">Advanced</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Question Types</FieldLabel>
+                <div className="flex flex-wrap gap-2">
+                  {(["multiple_choice", "true_false", "short_answer", "fill_in_blank"] as const).map((type) => (
+                    <label key={type} className="flex items-center gap-1 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={aiQuestionTypes.includes(type)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setAiQuestionTypes([...aiQuestionTypes, type]);
+                          } else {
+                            setAiQuestionTypes(aiQuestionTypes.filter((t) => t !== type));
+                          }
+                        }}
+                        disabled={aiQuestionTypes.length === 1 && aiQuestionTypes.includes(type)}
+                      />
+                      {type.replace(/_/g, " ")}
+                    </label>
+                  ))}
+                </div>
+              </Field>
+              <Button onClick={handleGenerateAI} disabled={generateQuiz.isPending || aiQuestionTypes.length === 0} className="w-full">
+                {generateQuiz.isPending ? "Generating..." : "Generate Questions"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <div className="border-t pt-4 space-y-3">
           <p className="text-sm font-medium">{editingQuestionId ? "Edit Question" : "Add Question"}</p>
@@ -559,7 +647,7 @@ function CourseDetailPage() {
     const newIndex = modules.findIndex((m) => m.id === over.id);
     const reordered = arrayMove(modules, oldIndex, newIndex);
 
-    const updates = reordered.map((m, i) => ({ id: m.id, sequence_order: i }));
+    const updates = reordered.map((m, i) => ({ id: m.id, sequenceOrder: i }));
     reorderModules.mutate(updates);
   }
 
@@ -570,7 +658,7 @@ function CourseDetailPage() {
     if (editingModule) {
       await updateModule.mutateAsync({ id: editingModule.id, data: values });
     } else {
-      await createModule.mutateAsync({ course_id: courseId, title: values.title, description: values.description || null, sequence_order: modules.length });
+      await createModule.mutateAsync({ courseId: courseId, title: values.title, description: values.description || null, sequenceOrder: modules.length });
     }
     reset();
     setModuleOpen(false);
@@ -581,7 +669,7 @@ function CourseDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={course ? `${course.title} — Modules` : "Course Modules"}
-        description={course ? `${course.level} · ${course.duration_weeks} weeks` : "Build and organize course content"}
+        description={course ? `${course.level} · ${course.durationWeeks} weeks` : "Build and organize course content"}
         action={
           <div className="flex gap-2">
 <Button variant="outline" render={<Link to="/admin/courses" />}>

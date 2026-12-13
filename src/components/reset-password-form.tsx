@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GraduationCap, CheckCircle2, Eye, EyeOff, AlertCircle } from "lucide-react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { updatePassword } from "@/api/auth";
 
 const schema = z
@@ -33,6 +33,7 @@ export function ResetPasswordForm({
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as { token?: string };
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -49,7 +50,7 @@ export function ResetPasswordForm({
   async function onSubmit(values: FormValues) {
     setFormError(null);
     try {
-      await updatePassword(values.password);
+      await updatePassword(search.token ?? "", values.password);
       setSuccess(true);
     } catch (error) {
       setFormError(
@@ -67,12 +68,12 @@ export function ResetPasswordForm({
               <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                 <GraduationCap className="size-5" />
               </div>
-              <span className="text-xl font-bold">New Horizons</span>
+              <span className="text-xl font-bold">Lectern</span>
             </div>
 
             <div className="flex flex-col items-center text-center gap-5">
-              <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50">
-                <CheckCircle2 className="size-7 text-emerald-600" />
+              <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-500/10">
+                <CheckCircle2 className="size-7 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold">Password updated</h1>
@@ -115,7 +116,7 @@ export function ResetPasswordForm({
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <GraduationCap className="size-5" />
             </div>
-            <span className="text-xl font-bold">New Horizons</span>
+            <span className="text-xl font-bold">Lectern</span>
           </div>
 
           <div className="space-y-2 mb-8">

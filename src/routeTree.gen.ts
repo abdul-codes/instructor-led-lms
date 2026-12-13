@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -23,6 +24,7 @@ import { Route as StudentCoursesRouteImport } from './routes/student/courses'
 import { Route as InstructorCoursesRouteImport } from './routes/instructor/courses'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminEnrollmentsRouteImport } from './routes/admin/enrollments'
+import { Route as AdminEnrollmentRequestsRouteImport } from './routes/admin/enrollment-requests'
 import { Route as AdminCoursesRouteImport } from './routes/admin/courses'
 import { Route as AdminClassesRouteImport } from './routes/admin/classes'
 import { Route as AdminCentersRouteImport } from './routes/admin/centers'
@@ -33,6 +35,11 @@ import { Route as InstructorClassesClassIdRouteImport } from './routes/instructo
 import { Route as AdminCoursesCourseIdRouteImport } from './routes/admin/courses/$courseId'
 import { Route as AdminClassesClassIdRouteImport } from './routes/admin/classes/$classId'
 
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -103,6 +110,11 @@ const AdminEnrollmentsRoute = AdminEnrollmentsRouteImport.update({
   path: '/enrollments',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminEnrollmentRequestsRoute = AdminEnrollmentRequestsRouteImport.update({
+  id: '/enrollment-requests',
+  path: '/enrollment-requests',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminCoursesRoute = AdminCoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
@@ -158,9 +170,11 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/settings': typeof SettingsRoute
   '/admin/centers': typeof AdminCentersRoute
   '/admin/classes': typeof AdminClassesRouteWithChildren
   '/admin/courses': typeof AdminCoursesRouteWithChildren
+  '/admin/enrollment-requests': typeof AdminEnrollmentRequestsRoute
   '/admin/enrollments': typeof AdminEnrollmentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/instructor/courses': typeof InstructorCoursesRoute
@@ -180,7 +194,9 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/settings': typeof SettingsRoute
   '/admin/centers': typeof AdminCentersRoute
+  '/admin/enrollment-requests': typeof AdminEnrollmentRequestsRoute
   '/admin/enrollments': typeof AdminEnrollmentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/instructor/courses': typeof InstructorCoursesRoute
@@ -204,9 +220,11 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/settings': typeof SettingsRoute
   '/admin/centers': typeof AdminCentersRoute
   '/admin/classes': typeof AdminClassesRouteWithChildren
   '/admin/courses': typeof AdminCoursesRouteWithChildren
+  '/admin/enrollment-requests': typeof AdminEnrollmentRequestsRoute
   '/admin/enrollments': typeof AdminEnrollmentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/instructor/courses': typeof InstructorCoursesRoute
@@ -231,9 +249,11 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/settings'
     | '/admin/centers'
     | '/admin/classes'
     | '/admin/courses'
+    | '/admin/enrollment-requests'
     | '/admin/enrollments'
     | '/admin/users'
     | '/instructor/courses'
@@ -253,7 +273,9 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/settings'
     | '/admin/centers'
+    | '/admin/enrollment-requests'
     | '/admin/enrollments'
     | '/admin/users'
     | '/instructor/courses'
@@ -276,9 +298,11 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/settings'
     | '/admin/centers'
     | '/admin/classes'
     | '/admin/courses'
+    | '/admin/enrollment-requests'
     | '/admin/enrollments'
     | '/admin/users'
     | '/instructor/courses'
@@ -302,10 +326,18 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -402,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/enrollments'
       fullPath: '/admin/enrollments'
       preLoaderRoute: typeof AdminEnrollmentsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/enrollment-requests': {
+      id: '/admin/enrollment-requests'
+      path: '/enrollment-requests'
+      fullPath: '/admin/enrollment-requests'
+      preLoaderRoute: typeof AdminEnrollmentRequestsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/courses': {
@@ -502,6 +541,7 @@ interface AdminRouteRouteChildren {
   AdminCentersRoute: typeof AdminCentersRoute
   AdminClassesRoute: typeof AdminClassesRouteWithChildren
   AdminCoursesRoute: typeof AdminCoursesRouteWithChildren
+  AdminEnrollmentRequestsRoute: typeof AdminEnrollmentRequestsRoute
   AdminEnrollmentsRoute: typeof AdminEnrollmentsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -511,6 +551,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCentersRoute: AdminCentersRoute,
   AdminClassesRoute: AdminClassesRouteWithChildren,
   AdminCoursesRoute: AdminCoursesRouteWithChildren,
+  AdminEnrollmentRequestsRoute: AdminEnrollmentRequestsRoute,
   AdminEnrollmentsRoute: AdminEnrollmentsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -560,6 +601,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -35,9 +35,11 @@ import {
   LayoutDashboard,
   Users,
   UserPlus,
+  Inbox,
   Sun,
   Moon,
   Monitor,
+  Settings,
 } from "lucide-react";
 
 const adminNav = [
@@ -46,6 +48,7 @@ const adminNav = [
   { to: "/admin/courses", label: "Courses", icon: BookOpen },
   { to: "/admin/classes", label: "Classes", icon: GraduationCap },
   { to: "/admin/enrollments", label: "Enrollments", icon: UserPlus },
+  { to: "/admin/enrollment-requests", label: "Requests", icon: Inbox },
   { to: "/admin/users", label: "Users", icon: Users },
 ];
 
@@ -86,7 +89,7 @@ function ThemeToggle() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<button className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" />}>
+      <DropdownMenuTrigger render={<button aria-label="Change theme" className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" />}>
         {resolvedTheme === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -128,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <GraduationCap className="size-4" />
             </div>
-            <span className="text-lg font-bold">New Horizons</span>
+            <span className="text-lg font-bold">Lectern</span>
           </div>
         </SidebarHeader>
         <SidebarSeparator />
@@ -164,13 +167,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuTrigger render={<SidebarMenuButton />}>
                     <Avatar className="size-6">
                       <AvatarFallback className="text-xs">
-                        {profile ? getInitials(profile.full_name) : "?"}
+                        {profile ? getInitials(profile.fullName) : "?"}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="truncate">{profile?.full_name ?? "User"}</span>
+                    <span className="truncate">{profile?.fullName ?? "User"}</span>
                     <ChevronUp className="ml-auto size-4" />
                   </DropdownMenuTrigger>
                 <DropdownMenuContent side="top" className="w-[--radix-dropdown-menu-trigger-width]">
+                  <div className="px-2 py-1.5">
+                    <p className="truncate text-sm font-medium">{profile?.fullName}</p>
+                    <p className="truncate text-xs text-muted-foreground">{profile?.email}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem render={<Link to="/settings" />}>
+                    <Settings className="size-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="size-4" />

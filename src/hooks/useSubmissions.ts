@@ -1,6 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getSubmissionsByQuiz, getSubmission, createSubmission, getSubmissionsByStudent } from "@/api/submissions";
+import {
+  getSubmissionsByQuiz,
+  getAttemptSummary,
+  createSubmission,
+  getSubmissionsByStudent,
+} from "@/api/submissions";
 
+// Staff: all attempts for a quiz.
 export function useQuizSubmissions(quizId: string | undefined) {
   return useQuery({
     queryKey: ["submissions", "quiz", quizId],
@@ -9,10 +15,14 @@ export function useQuizSubmissions(quizId: string | undefined) {
   });
 }
 
-export function useMySubmission(quizId: string | undefined, studentId: string | undefined) {
+// Best attempt + attempt count for the signed-in student.
+export function useAttemptSummary(
+  quizId: string | undefined,
+  studentId: string | undefined,
+) {
   return useQuery({
-    queryKey: ["submissions", quizId, studentId],
-    queryFn: () => getSubmission(quizId!, studentId!),
+    queryKey: ["submissions", "quiz", quizId, "student", studentId],
+    queryFn: () => getAttemptSummary(quizId!, studentId!),
     enabled: !!quizId && !!studentId,
   });
 }
@@ -25,7 +35,7 @@ export function useStudentSubmissions(studentId: string | undefined) {
   });
 }
 
-export function useCreateSubmission() {
+export function useSubmitQuiz() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createSubmission,

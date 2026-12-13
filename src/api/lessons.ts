@@ -1,57 +1,71 @@
-import { supabase } from "../lib/supabase";
+import { z } from "zod";
+import { apiFetch, apiList } from "../lib/apiFetch";
 
-export type Lesson = {
-  id: string;
-  module_id: string;
-  title: string;
-  content_type: "video" | "doc" | "slide" | "link" | "text" | "code";
-  content_url: string | null;
-  content_body: string | null;
-  week_number: number;
-  sequence_order: number;
-  created_at: string;
-};
+export const LessonSchema = z.object({
+  id: z.string(),
+  moduleId: z.string(),
+  title: z.string(),
+  contentType: z.enum(["video", "doc", "slide", "link", "text", "code"]),
+  contentUrl: z.string().nullable(),
+  contentBody: z.string().nullable(),
+  weekNumber: z.number(),
+  sequenceOrder: z.number(),
+  createdAt: z.string(),
+});
+
+export type Lesson = z.infer<typeof LessonSchema>;
+
+function toLesson(raw: Record<string, unknown>): Lesson {
+  return LessonSchema.parse(raw);
+}
 
 export async function getLessonsByModule(moduleId: string): Promise<Lesson[]> {
-  const { data, error } = await supabase
-    .from("lessons")
-    .select("*")
-    .eq("module_id", moduleId)
-    .order("sequence_order");
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/modules/${moduleId}/lessons`, toLesson);
 }
 
 export async function getLessonsByCourse(courseId: string): Promise<Lesson[]> {
-  const { data, error } = await supabase
-    .from("lessons")
-    .select("*, modules!inner(course_id)")
-    .eq("modules.course_id", courseId)
-    .order("week_number")
-    .order("sequence_order");
-  if (error) throw error;
-  return data ?? [];
+  return apiList(`/api/lessons/by-course/${courseId}`, toLesson);
 }
 
 export async function getLessonById(id: string): Promise<Lesson> {
-  const { data, error } = await supabase.from("lessons").select("*").eq("id", id).single();
-  if (error) throw error;
-  return data;
+  const data = await apiFetch<Record<string, unknown>>(`/api/lessons/${id}`);
+  return toLesson(data);
 }
 
-export async function createLesson(lesson: Omit<Lesson, "id" | "created_at">): Promise<Lesson> {
-  const { data, error } = await supabase.from("lessons").insert(lesson).select().single();
-  if (error) throw error;
-  return data;
+export async function createLesson(lesson: Omit<Lesson, "id" | "createdAt">): Promise<Lesson> {
+  const data = await apiFetch<Record<string, unknown>>(
+    `/api/modules/${lesson.moduleId}/lessons`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        title: lesson.title,
+        contentType: lesson.contentType,
+        contentUrl: lesson.contentUrl,
+        contentBody: lesson.contentBody,
+        weekNumber: lesson.weekNumber,
+        sequenceOrder: lesson.sequenceOrder,
+      }),
+    },
+  );
+  return toLesson(data);
 }
 
-export async function updateLesson(id: string, lesson: Partial<Omit<Lesson, "id" | "created_at">>): Promise<Lesson> {
-  const { data, error } = await supabase.from("lessons").update(lesson).eq("id", id).select().single();
-  if (error) throw error;
-  return data;
+export async function updateLesson(id: string, lesson: Partial<Omit<Lesson, "id" | "createdAt">>): Promise<Lesson> {
+  const body: Record<string, unknown> = {};
+  if (lesson.title !== undefined) body.title = lesson.title;
+  if (lesson.contentType !== undefined) body.contentType = lesson.contentType;
+  if (lesson.contentUrl !== undefined) body.contentUrl = lesson.contentUrl;
+  if (lesson.contentBody !== undefined) body.contentBody = lesson.contentBody;
+  if (lesson.weekNumber !== undefined) body.weekNumber = lesson.weekNumber;
+  if (lesson.sequenceOrder !== undefined) body.sequenceOrder = lesson.sequenceOrder;
+
+  const data = await apiFetch<Record<string, unknown>>(`/api/lessons/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+  return toLesson(data);
 }
 
 export async function deleteLesson(id: string): Promise<void> {
-  const { error } = await supabase.from("lessons").delete().eq("id", id);
-  if (error) throw error;
+  await apiFetch(`/api/lessons/${id}`, { method: "DELETE" });
 }
