@@ -16,7 +16,8 @@ const RawQuestionSchema = z.object({
   type: questionTypeSchema,
   question: z.string(),
   options: z.array(z.string()).optional(),
-  correct_answer: z.string(),
+  // Students receive questions without the answer key.
+  correct_answer: z.string().optional(),
   points: z.number(),
 });
 
@@ -26,7 +27,8 @@ export const QuestionSchema = z.object({
   type: questionTypeSchema,
   question: z.string(),
   options: z.array(z.string()).optional(),
-  correctAnswer: z.string(),
+  // Null for students; populated for admins and instructors.
+  correctAnswer: z.string().nullable(),
   points: z.number(),
 });
 
@@ -39,7 +41,7 @@ function toQuestion(raw: unknown): Question {
     type: q.type,
     question: q.question,
     options: q.options,
-    correctAnswer: q.correct_answer,
+    correctAnswer: q.correct_answer ?? null,
     points: q.points,
   };
 }
@@ -50,7 +52,7 @@ function fromQuestion(q: Question) {
     type: q.type,
     question: q.question,
     options: q.options,
-    correct_answer: q.correctAnswer,
+    correct_answer: q.correctAnswer ?? "",
     points: q.points,
   };
 }
@@ -91,7 +93,9 @@ export async function getQuizById(id: string): Promise<Quiz> {
   return toQuiz(data);
 }
 
-export async function createQuiz(quiz: Omit<Quiz, "id" | "createdAt">): Promise<Quiz> {
+export async function createQuiz(
+  quiz: Omit<Quiz, "id" | "createdAt" | "createdBy">,
+): Promise<Quiz> {
   const data = await apiFetch<Record<string, unknown>>(
     `/api/modules/${quiz.moduleId}/quizzes`,
     {
@@ -102,7 +106,10 @@ export async function createQuiz(quiz: Omit<Quiz, "id" | "createdAt">): Promise<
   return toQuiz(data);
 }
 
-export async function updateQuiz(id: string, quiz: Partial<Omit<Quiz, "id" | "createdAt">>): Promise<Quiz> {
+export async function updateQuiz(
+  id: string,
+  quiz: Partial<Omit<Quiz, "id" | "createdAt" | "createdBy">>,
+): Promise<Quiz> {
   const data = await apiFetch<Record<string, unknown>>(`/api/quizzes/${id}`, {
     method: "PUT",
     body: JSON.stringify(serializeInput(quiz)),
@@ -112,21 +119,4 @@ export async function updateQuiz(id: string, quiz: Partial<Omit<Quiz, "id" | "cr
 
 export async function deleteQuiz(id: string): Promise<void> {
   await apiFetch(`/api/quizzes/${id}`, { method: "DELETE" });
-}
-
-export function gradeQuiz(quiz: Quiz, answers: Record<string, string>): number {
-  let totalScore = 0;
-  let maxScore = 0;
-
-  for (const question of quiz.questions) {
-    maxScore += question.points;
-    const userAnswer = answers[question.id]?.trim().toLowerCase() ?? "";
-    const correctAnswer = question.correctAnswer.trim().toLowerCase();
-
-    if (userAnswer === correctAnswer) {
-      totalScore += question.points;
-    }
-  }
-
-  return maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
 }

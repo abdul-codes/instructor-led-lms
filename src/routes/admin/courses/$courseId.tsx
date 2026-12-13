@@ -2,7 +2,6 @@ import { useState } from "react";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useModules, useCreateModule, useUpdateModule, useDeleteModule, useReorderModules } from "@/hooks/useModules";
 import { useCourse } from "@/hooks/useCourses";
-import { useAuth } from "@/auth/useAuth";
 import { useLessons, useCreateLesson, useUpdateLesson, useDeleteLesson } from "@/hooks/useLessons";
 import { useQuizzes, useCreateQuiz, useUpdateQuiz, useDeleteQuiz } from "@/hooks/useQuizzes";
 import { useGenerateQuiz } from "@/hooks/useAi";
@@ -277,7 +276,6 @@ function LessonDialog({ open, onOpenChange, moduleId, course, lesson }: { open: 
 function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; moduleId: string; quiz?: Quiz | null; onCreated?: (quiz: Quiz) => void }) {
   const createQuiz = useCreateQuiz();
   const updateQuiz = useUpdateQuiz();
-  const { session } = useAuth();
   const isEditing = !!quiz;
   const schema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -314,7 +312,6 @@ function QuizDialog({ open, onOpenChange, moduleId, quiz, onCreated }: { open: b
           moduleId: moduleId,
           ...settings,
           questions: [],
-          createdBy: session?.user?.id ?? "",
         });
         toast.success("Quiz created — now add questions");
         onCreated?.(created);
@@ -416,7 +413,7 @@ function QuizQuestionsDialog({ open, onOpenChange, quiz }: { open: boolean; onOp
     setQuestionType(q.type);
     setQuestionText(q.question);
     setOptions(q.type === "multiple_choice" && q.options ? [...q.options, "", "", "", ""].slice(0, 4) : ["", "", "", ""]);
-    setCorrectAnswer(q.correctAnswer);
+    setCorrectAnswer(q.correctAnswer ?? "");
     setPoints(q.points);
   }
 

@@ -7,6 +7,7 @@ import {
   jsonb,
   date,
   uniqueIndex,
+  index,
   boolean,
 } from "drizzle-orm/pg-core";
 
@@ -157,6 +158,8 @@ export const courseMaterials = pgTable("course_materials", {
 });
 
 // --- Submissions (unified from old submissions + quiz_submissions) ---
+// One row per attempt: students may retake a quiz, so the unique key includes
+// the attempt number. The best attempt determines the reported grade.
 export const submissions = pgTable(
   "submissions",
   {
@@ -167,6 +170,7 @@ export const submissions = pgTable(
     studentId: uuid("student_id")
       .references(() => profiles.id)
       .notNull(),
+    attemptNumber: integer("attempt_number").notNull().default(1),
     answers: jsonb("answers").notNull(), // Record<string, string>
     score: integer("score"),
     passed: boolean("passed"),
@@ -176,7 +180,12 @@ export const submissions = pgTable(
     gradedAt: timestamp("graded_at", { withTimezone: true }),
   },
   (t) => [
-    uniqueIndex("submissions_quiz_student_idx").on(t.quizId, t.studentId),
+    uniqueIndex("submissions_quiz_student_attempt_idx").on(
+      t.quizId,
+      t.studentId,
+      t.attemptNumber,
+    ),
+    index("submissions_quiz_student_idx").on(t.quizId, t.studentId),
   ],
 );
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useCourses } from "@/hooks/useCourses";
 import { useModules } from "@/hooks/useModules";
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Progress } from "@/components/ui/progress";
-import { Lock, CheckCircle, Circle, ChevronDown, ChevronRight, BookOpen, FileText, ArrowLeft, Download, Timer } from "lucide-react";
+import { Lock, CheckCircle, Circle, ChevronDown, ChevronRight, BookOpen, FileText, ArrowLeft, Download, Timer, RotateCcw } from "lucide-react";
 import {
   FileActions,
   LessonContentViewer,
@@ -29,15 +29,22 @@ import {
   getPreviewLanguage,
 } from "@/components/shared/FilePreview";
 import { cn } from "@/lib/utils";
-import { gradeQuiz, type Quiz, type Question } from "@/api/quizzes";
+import { isSafeUrl } from "@/lib/url";
+import type { Quiz, Question } from "@/api/quizzes";
+import type { SubmissionWithResults } from "@/api/submissions";
 import { useMyClasses } from "@/hooks/useClasses";
+import { useAuth } from "@/auth/useAuth";
+import { useAttemptSummary, useSubmitQuiz } from "@/hooks/useSubmissions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/student/classes/$classId")({
   component: StudentClassPage,
 });
 
 function getCurrentWeek(startDate: string): number {
-  const start = new Date(startDate);
+  // Date-only strings are parsed as UTC midnight by `new Date`; pin them to
+  // local midnight so the week does not shift in western timezones.
+  const start = new Date(`${startDate.slice(0, 10)}T00:00:00`);
   const now = new Date();
   const diffDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
   return Math.max(1, Math.floor(diffDays / 7) + 1);
@@ -107,11 +114,17 @@ function StudentClassPage() {
                         <p className="text-xs text-muted-foreground capitalize">{mat.materialType}</p>
                       </div>
                     </div>
-                    <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer">
-                      <Button variant="ghost" size="sm">
-                        <Download className="size-3 mr-1" /> Download
+                    {isSafeUrl(mat.fileUrl) ? (
+                      <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer">
+                        <Button variant="ghost" size="sm">
+                          <Download className="size-3 mr-1" /> Download
+                        </Button>
+                      </a>
+                    ) : (
+                      <Button variant="ghost" size="sm" disabled>
+                        <Download className="size-3 mr-1" /> Unavailable
                       </Button>
-                    </a>
+                    )}
                   </div>
                 ))}
               </div>
@@ -202,6 +215,14 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
   const { data: lessons = [] } = useLessons(module.id);
   const { data: quizzes = [] } = useQuizzes(module.id);
 
+  // A module belongs to the week of its first lesson. Modules that only hold a
+  // quiz (no lessons) fall back to their position in the course, so a quiz is
+  // not locked forever just because the module has no lessons.
+  const moduleWeek =
+    lessons.length > 0
+      ? Math.min(...lessons.map((lesson: any) => lesson.weekNumber))
+      : (module.sequenceOrder ?? 0) + 1;
+
   return (
     <Collapsible open={isExpanded} onOpenChange={onToggle}>
       <Card>
@@ -243,7 +264,7 @@ function ModuleCard({ module, currentWeek, isExpanded, onToggle, onLessonClick, 
               );
             })}
             {quizzes.map((quiz: Quiz) => {
-              const isUnlocked = lessons.some((l: any) => l.weekNumber <= currentWeek);
+              const isUnlocked = moduleWeek <= currentWeek;
               return (
                 <button
                   key={quiz.id}
@@ -318,46 +339,88 @@ function formatCountdown(totalSeconds: number): string {
 }
 
 function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: boolean; onOpenChange: (v: boolean) => void }) {
+  const { profile } = useAuth();
+  const { data: summary, isLoading: summaryLoading } = useAttemptSummary(quiz?.id, profile?.id);
+  const submitQuiz = useSubmitQuiz();
+
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [score, setScore] = useState<number | null>(null);
+  const answersRef = useRef(answers);
+  const [result, setResult] = useState<SubmissionWithResults | null>(null);
+  const [started, setStarted] = useState(false);
+  const [timeUp, setTimeUp] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
 
   const quizId = quiz?.id;
   const quizTimeLimit = quiz?.timeLimit;
 
   useEffect(() => {
-    setSecondsLeft(quizTimeLimit != null ? quizTimeLimit * 60 : null);
-  }, [open, quizId, quizTimeLimit]);
+    answersRef.current = answers;
+  }, [answers]);
 
-  function handleSubmit() {
-    if (!quiz) return;
-    const result = gradeQuiz(quiz, answers);
-    setScore(result);
-    setSubmitted(true);
+  // Fresh state each time the dialog opens or a different quiz is picked.
+  useEffect(() => {
+    if (!open) return;
+    setAnswers({});
+    setResult(null);
+    setStarted(false);
+    setTimeUp(false);
+  }, [open, quizId]);
+
+  // Start the clock only while an attempt is in progress.
+  useEffect(() => {
+    if (!open || !started || result) return;
+    setSecondsLeft(quizTimeLimit != null ? quizTimeLimit * 60 : null);
+  }, [open, started, result, quizId, quizTimeLimit]);
+
+  async function handleSubmit() {
+    if (!quiz || !profile || submitQuiz.isPending || result) return;
+    try {
+      const submission = await submitQuiz.mutateAsync({
+        quizId: quiz.id,
+        studentId: profile.id,
+        answers: answersRef.current,
+      });
+      setResult(submission);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not submit quiz");
+    }
   }
 
   useEffect(() => {
-    if (!open || submitted || secondsLeft === null) return;
+    if (!open || !started || result || secondsLeft === null) return;
     if (secondsLeft <= 0) {
-      handleSubmit();
+      if (timeUp) return;
+      setTimeUp(true);
+      void handleSubmit();
       return;
     }
     const t = setTimeout(() => setSecondsLeft((s) => (s !== null ? s - 1 : s)), 1000);
     return () => clearTimeout(t);
-  });
+    // handleSubmit reads the latest answers via answersRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, started, result, secondsLeft, timeUp]);
 
   function handleClose() {
     setAnswers({});
-    setSubmitted(false);
-    setScore(null);
+    setResult(null);
+    setStarted(false);
+    setTimeUp(false);
     setSecondsLeft(null);
     onOpenChange(false);
   }
 
+  function startAttempt() {
+    setAnswers({});
+    setResult(null);
+    setStarted(true);
+    setTimeUp(false);
+  }
+
   if (!quiz) return null;
 
-  const passed = score !== null && score >= quiz.passingScore;
+  const attemptCount = summary?.attemptCount ?? 0;
+  const best = summary?.best ?? null;
+  const showIntro = !started && !result && attemptCount > 0;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -366,7 +429,7 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
           <DialogTitle>{quiz.title}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-muted-foreground">{quiz.questions.length} questions • {quiz.passingScore}% to pass</p>
-            {quiz.timeLimit != null && !submitted && secondsLeft !== null && (
+            {quiz.timeLimit != null && started && !result && secondsLeft !== null && (
               <Badge variant={secondsLeft < 60 ? "destructive" : "secondary"} className="text-xs tabular-nums">
                 <Timer className="size-3" /> {formatCountdown(secondsLeft)} left
               </Badge>
@@ -377,56 +440,104 @@ function QuizTaker({ quiz, open, onOpenChange }: { quiz: Quiz | null; open: bool
           </div>
         </DialogHeader>
 
-        {submitted ? (
+        {summaryLoading && !started && !result ? (
+          <div className="flex justify-center py-10"><Spinner className="size-6" /></div>
+        ) : result ? (
+          <QuizResult quiz={quiz} result={result} onRetake={startAttempt} onClose={handleClose} />
+        ) : showIntro ? (
           <div className="space-y-4 mt-4">
-            <Card className={cn(passed ? "border-emerald-500 bg-emerald-500/5" : "border-destructive bg-destructive/5")}>
-              <CardContent className="py-6 text-center">
-                <p className="text-3xl font-bold">{score}%</p>
-                <p className={cn("text-sm mt-1", passed ? "text-emerald-600" : "text-destructive")}>
-                  {passed ? "You passed!" : "Not quite — try again"}
+            <Card>
+              <CardContent className="space-y-1 py-6 text-center">
+                <p className="text-sm text-muted-foreground">Best score</p>
+                <p className={cn("text-3xl font-bold", best?.passed ? "text-emerald-600" : "text-foreground")}>
+                  {best?.score ?? 0}%
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">Passing: {quiz.passingScore}%</p>
+                <p className="text-xs text-muted-foreground">
+                  {attemptCount} attempt{attemptCount === 1 ? "" : "s"}
+                  {best?.submittedAt ? ` • last on ${new Date(best.submittedAt).toLocaleDateString()}` : ""}
+                </p>
+                <Badge variant={best?.passed ? "default" : "outline"} className="mt-2">
+                  {best?.passed ? "Passed" : `Passing: ${quiz.passingScore}%`}
+                </Badge>
               </CardContent>
             </Card>
-
-            <div className="space-y-3">
-              {quiz.questions.map((q, i) => {
-                const userAnswer = answers[q.id] ?? "";
-                const isCorrect = userAnswer.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
-                return (
-                  <div key={q.id} className={cn("border rounded-lg p-3", isCorrect ? "border-emerald-500/50" : "border-destructive/50")}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="outline" className="text-xs">{i + 1}</Badge>
-                      <Badge variant="secondary" className="text-xs">{q.type}</Badge>
-                      {isCorrect ? (
-                        <CheckCircle className="size-3 text-emerald-500" />
-                      ) : (
-                        <span className="text-xs text-destructive">Incorrect</span>
-                      )}
-                    </div>
-                    <p className="text-sm">{q.question}</p>
-                    {!isCorrect && (
-                      <p className="text-xs text-muted-foreground mt-1">Correct answer: {q.correctAnswer}</p>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="flex gap-2">
+              <Button className="flex-1" onClick={startAttempt}>
+                <RotateCcw className="size-4" />
+                Retake quiz
+              </Button>
+              <Button variant="outline" className="flex-1" onClick={handleClose}>Close</Button>
             </div>
-
-            <Button onClick={handleClose} className="w-full">Done</Button>
           </div>
         ) : (
           <div className="space-y-4 mt-4">
+            {attemptCount > 0 && (
+              <div className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                Best so far: <span className="font-medium text-foreground">{best?.score ?? 0}%</span> · attempt {attemptCount + 1}
+              </div>
+            )}
             {quiz.questions.map((q, i) => (
               <QuestionInput key={q.id} question={q} index={i} value={answers[q.id] ?? ""} onChange={(v) => setAnswers((prev) => ({ ...prev, [q.id]: v }))} />
             ))}
-            <Button onClick={handleSubmit} className="w-full" disabled={Object.keys(answers).length < quiz.questions.length}>
-              Submit Quiz
+            <Button
+              onClick={() => void handleSubmit()}
+              className="w-full"
+              disabled={submitQuiz.isPending || Object.keys(answers).length < quiz.questions.length}
+            >
+              {submitQuiz.isPending ? "Submitting…" : "Submit Quiz"}
             </Button>
           </div>
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function QuizResult({ quiz, result, onRetake, onClose }: { quiz: Quiz; result: SubmissionWithResults; onRetake: () => void; onClose: () => void }) {
+  const passed = result.passed ?? (result.score ?? 0) >= quiz.passingScore;
+
+  return (
+    <div className="space-y-4 mt-4">
+      <Card className={cn(passed ? "border-emerald-500 bg-emerald-500/5" : "border-destructive bg-destructive/5")}>
+        <CardContent className="py-6 text-center">
+          <p className="text-3xl font-bold">{result.score ?? 0}%</p>
+          <p className={cn("text-sm mt-1", passed ? "text-emerald-600" : "text-destructive")}>
+            {passed ? "You passed!" : "Not quite — try again"}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Attempt {result.attemptNumber} · Passing: {quiz.passingScore}%
+          </p>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-3">
+        {quiz.questions.map((q, i) => {
+          const correct = result.results.find((r) => r.questionId === q.id)?.correct ?? false;
+          return (
+            <div key={q.id} className={cn("border rounded-lg p-3", correct ? "border-emerald-500/50" : "border-destructive/50")}>
+              <div className="flex items-center gap-2 mb-1">
+                <Badge variant="outline" className="text-xs">{i + 1}</Badge>
+                <Badge variant="secondary" className="text-xs">{q.type}</Badge>
+                {correct ? (
+                  <CheckCircle className="size-3 text-emerald-500" />
+                ) : (
+                  <span className="text-xs text-destructive">Incorrect</span>
+                )}
+              </div>
+              <p className="text-sm">{q.question}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex gap-2">
+        <Button className="flex-1" onClick={onRetake}>
+          <RotateCcw className="size-4" />
+          Retake
+        </Button>
+        <Button variant="outline" className="flex-1" onClick={onClose}>Done</Button>
+      </div>
+    </div>
   );
 }
 

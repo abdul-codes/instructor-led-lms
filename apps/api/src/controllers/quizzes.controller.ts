@@ -20,8 +20,26 @@ const quizSchema = z.object({
   passingScore: z.number().int().min(0).max(100),
   timeLimit: z.number().int().positive().nullable().optional(),
   dueDate: z.string().nullable().optional(),
-  createdBy: z.string().uuid(),
+  // Accepted for backwards compatibility but always replaced by the caller's
+  // own id, so quizzes cannot be attributed to someone else.
+  createdBy: z.string().uuid().optional(),
 });
+
+// Students receive the questions without the answer key. Admins and
+// instructors get the full quiz so they can edit it.
+function forCaller<T extends { questions: unknown }>(quiz: T, role: string) {
+  if (role !== "student") return quiz;
+
+  const questions = (quiz.questions as Question[]).map((q) => ({
+    id: q.id,
+    type: q.type,
+    question: q.question,
+    options: q.options,
+    points: q.points,
+  }));
+
+  return { ...quiz, questions };
+}
 
 export async function listQuizzes(req: Request, res: Response) {
   const data = await db
@@ -29,7 +47,7 @@ export async function listQuizzes(req: Request, res: Response) {
     .from(quizzes)
     .where(eq(quizzes.moduleId, req.params.moduleId as string))
     .orderBy(asc(quizzes.createdAt));
-  return res.json(data);
+  return res.json(data.map((quiz) => forCaller(quiz, req.user!.role)));
 }
 
 export async function getQuiz(req: Request, res: Response) {
@@ -42,7 +60,7 @@ export async function getQuiz(req: Request, res: Response) {
   if (!quiz) {
     return res.status(404).json({ error: "Quiz not found" });
   }
-  return res.json(quiz);
+  return res.json(forCaller(quiz, req.user!.role));
 }
 
 export async function createQuiz(req: Request, res: Response) {
@@ -50,7 +68,11 @@ export async function createQuiz(req: Request, res: Response) {
     const data = quizSchema.parse(req.body);
     const [quiz] = await db
       .insert(quizzes)
-      .values({ ...data, moduleId: req.params.moduleId as string })
+      .values({
+        ...data,
+        createdBy: req.user!.sub,
+        moduleId: req.params.moduleId as string,
+      })
       .returning();
     return res.status(201).json(quiz);
   } catch (err) {
@@ -63,7 +85,7 @@ export async function createQuiz(req: Request, res: Response) {
 
 export async function updateQuiz(req: Request, res: Response) {
   try {
-    const data = quizSchema.partial().parse(req.body);
+    const { createdBy: _createdBy, ...data } = quizSchema.partial().parse(req.body);
     const [quiz] = await db
       .update(quizzes)
       .set(data)
