@@ -25,7 +25,7 @@ through lessons, and take quizzes — with AI-assisted quiz authoring.
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#eef2f6","primaryTextColor":"#1f2937","primaryBorderColor":"#94a3b8","lineColor":"#94a3b8","secondaryColor":"#f1f5f9","tertiaryColor":"#f8fafc","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","edgeLabelBackground":"#f8fafc","noteBkgColor":"#f1f5f9","noteTextColor":"#334155","noteBorderColor":"#cbd5e1","actorBkg":"#eef2f6","actorBorder":"#94a3b8","actorTextColor":"#1f2937","actorLineColor":"#cbd5e1","signalColor":"#64748b","signalTextColor":"#334155","labelBoxBkgColor":"#f1f5f9","labelBoxBorderColor":"#cbd5e1","labelTextColor":"#334155","loopTextColor":"#334155","activationBkgColor":"#e2e8f0","activationBorderColor":"#94a3b8","sequenceNumberColor":"#475569"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#0f172a","primaryColor":"#1e293b","primaryTextColor":"#e2e8f0","primaryBorderColor":"#475569","lineColor":"#94a3b8","secondaryColor":"#1e293b","tertiaryColor":"#0f172a","clusterBkg":"#111c2e","clusterBorder":"#334155","edgeLabelBackground":"#0f172a","noteBkgColor":"#1e293b","noteTextColor":"#e2e8f0","noteBorderColor":"#334155","actorBkg":"#1e293b","actorBorder":"#475569","actorTextColor":"#e2e8f0","actorLineColor":"#334155","signalColor":"#94a3b8","signalTextColor":"#cbd5e1","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#334155","labelTextColor":"#e2e8f0","loopTextColor":"#cbd5e1","activationBkgColor":"#334155","activationBorderColor":"#64748b","sequenceNumberColor":"#cbd5e1"}}}%%
 flowchart TB
   subgraph Browser["Browser"]
     SPA["React SPA<br/>TanStack Router + Query<br/>Tailwind + shadcn/ui"]
@@ -70,7 +70,7 @@ flowchart TB
 ### Authentication flow
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#eef2f6","primaryTextColor":"#1f2937","primaryBorderColor":"#94a3b8","lineColor":"#94a3b8","secondaryColor":"#f1f5f9","tertiaryColor":"#f8fafc","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","edgeLabelBackground":"#f8fafc","noteBkgColor":"#f1f5f9","noteTextColor":"#334155","noteBorderColor":"#cbd5e1","actorBkg":"#eef2f6","actorBorder":"#94a3b8","actorTextColor":"#1f2937","actorLineColor":"#cbd5e1","signalColor":"#64748b","signalTextColor":"#334155","labelBoxBkgColor":"#f1f5f9","labelBoxBorderColor":"#cbd5e1","labelTextColor":"#334155","loopTextColor":"#334155","activationBkgColor":"#e2e8f0","activationBorderColor":"#94a3b8","sequenceNumberColor":"#475569"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#0f172a","primaryColor":"#1e293b","primaryTextColor":"#e2e8f0","primaryBorderColor":"#475569","lineColor":"#94a3b8","secondaryColor":"#1e293b","tertiaryColor":"#0f172a","clusterBkg":"#111c2e","clusterBorder":"#334155","edgeLabelBackground":"#0f172a","noteBkgColor":"#1e293b","noteTextColor":"#e2e8f0","noteBorderColor":"#334155","actorBkg":"#1e293b","actorBorder":"#475569","actorTextColor":"#e2e8f0","actorLineColor":"#334155","signalColor":"#94a3b8","signalTextColor":"#cbd5e1","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#334155","labelTextColor":"#e2e8f0","loopTextColor":"#cbd5e1","activationBkgColor":"#334155","activationBorderColor":"#64748b","sequenceNumberColor":"#cbd5e1"}}}%%
 sequenceDiagram
   autonumber
   participant B as Browser
@@ -96,7 +96,7 @@ sequenceDiagram
 ### Upload flow
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#eef2f6","primaryTextColor":"#1f2937","primaryBorderColor":"#94a3b8","lineColor":"#94a3b8","secondaryColor":"#f1f5f9","tertiaryColor":"#f8fafc","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","edgeLabelBackground":"#f8fafc","noteBkgColor":"#f1f5f9","noteTextColor":"#334155","noteBorderColor":"#cbd5e1","actorBkg":"#eef2f6","actorBorder":"#94a3b8","actorTextColor":"#1f2937","actorLineColor":"#cbd5e1","signalColor":"#64748b","signalTextColor":"#334155","labelBoxBkgColor":"#f1f5f9","labelBoxBorderColor":"#cbd5e1","labelTextColor":"#334155","loopTextColor":"#334155","activationBkgColor":"#e2e8f0","activationBorderColor":"#94a3b8","sequenceNumberColor":"#475569"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#0f172a","primaryColor":"#1e293b","primaryTextColor":"#e2e8f0","primaryBorderColor":"#475569","lineColor":"#94a3b8","secondaryColor":"#1e293b","tertiaryColor":"#0f172a","clusterBkg":"#111c2e","clusterBorder":"#334155","edgeLabelBackground":"#0f172a","noteBkgColor":"#1e293b","noteTextColor":"#e2e8f0","noteBorderColor":"#334155","actorBkg":"#1e293b","actorBorder":"#475569","actorTextColor":"#e2e8f0","actorLineColor":"#334155","signalColor":"#94a3b8","signalTextColor":"#cbd5e1","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#334155","labelTextColor":"#e2e8f0","loopTextColor":"#cbd5e1","activationBkgColor":"#334155","activationBorderColor":"#64748b","sequenceNumberColor":"#cbd5e1"}}}%%
 sequenceDiagram
   autonumber
   participant B as Browser
@@ -116,7 +116,7 @@ sequenceDiagram
 ### AI quiz generation
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#eef2f6","primaryTextColor":"#1f2937","primaryBorderColor":"#94a3b8","lineColor":"#94a3b8","secondaryColor":"#f1f5f9","tertiaryColor":"#f8fafc","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","edgeLabelBackground":"#f8fafc","noteBkgColor":"#f1f5f9","noteTextColor":"#334155","noteBorderColor":"#cbd5e1","actorBkg":"#eef2f6","actorBorder":"#94a3b8","actorTextColor":"#1f2937","actorLineColor":"#cbd5e1","signalColor":"#64748b","signalTextColor":"#334155","labelBoxBkgColor":"#f1f5f9","labelBoxBorderColor":"#cbd5e1","labelTextColor":"#334155","loopTextColor":"#334155","activationBkgColor":"#e2e8f0","activationBorderColor":"#94a3b8","sequenceNumberColor":"#475569"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#0f172a","primaryColor":"#1e293b","primaryTextColor":"#e2e8f0","primaryBorderColor":"#475569","lineColor":"#94a3b8","secondaryColor":"#1e293b","tertiaryColor":"#0f172a","clusterBkg":"#111c2e","clusterBorder":"#334155","edgeLabelBackground":"#0f172a","noteBkgColor":"#1e293b","noteTextColor":"#e2e8f0","noteBorderColor":"#334155","actorBkg":"#1e293b","actorBorder":"#475569","actorTextColor":"#e2e8f0","actorLineColor":"#334155","signalColor":"#94a3b8","signalTextColor":"#cbd5e1","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#334155","labelTextColor":"#e2e8f0","loopTextColor":"#cbd5e1","activationBkgColor":"#334155","activationBorderColor":"#64748b","sequenceNumberColor":"#cbd5e1"}}}%%
 sequenceDiagram
   autonumber
   participant U as Admin UI
@@ -135,7 +135,7 @@ sequenceDiagram
 ## Data model
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#eef2f6","primaryTextColor":"#1f2937","primaryBorderColor":"#94a3b8","lineColor":"#94a3b8","secondaryColor":"#f1f5f9","tertiaryColor":"#f8fafc","clusterBkg":"#f8fafc","clusterBorder":"#cbd5e1","edgeLabelBackground":"#f8fafc","noteBkgColor":"#f1f5f9","noteTextColor":"#334155","noteBorderColor":"#cbd5e1","actorBkg":"#eef2f6","actorBorder":"#94a3b8","actorTextColor":"#1f2937","actorLineColor":"#cbd5e1","signalColor":"#64748b","signalTextColor":"#334155","labelBoxBkgColor":"#f1f5f9","labelBoxBorderColor":"#cbd5e1","labelTextColor":"#334155","loopTextColor":"#334155","activationBkgColor":"#e2e8f0","activationBorderColor":"#94a3b8","sequenceNumberColor":"#475569"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#0f172a","primaryColor":"#1e293b","primaryTextColor":"#e2e8f0","primaryBorderColor":"#475569","lineColor":"#94a3b8","secondaryColor":"#1e293b","tertiaryColor":"#0f172a","clusterBkg":"#111c2e","clusterBorder":"#334155","edgeLabelBackground":"#0f172a","noteBkgColor":"#1e293b","noteTextColor":"#e2e8f0","noteBorderColor":"#334155","actorBkg":"#1e293b","actorBorder":"#475569","actorTextColor":"#e2e8f0","actorLineColor":"#334155","signalColor":"#94a3b8","signalTextColor":"#cbd5e1","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#334155","labelTextColor":"#e2e8f0","loopTextColor":"#cbd5e1","activationBkgColor":"#334155","activationBorderColor":"#64748b","sequenceNumberColor":"#cbd5e1"}}}%%
 erDiagram
   CENTERS ||--o{ PROFILES : "staffs"
   CENTERS ||--o{ CLASSES : "hosts"
