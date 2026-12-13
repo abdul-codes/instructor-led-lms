@@ -4,6 +4,7 @@ import { useStudentEnrollments } from "@/hooks/useEnrollments";
 import { useMyClasses } from "@/hooks/useClasses";
 import { useCourses } from "@/hooks/useCourses";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatDateOnly } from "@/lib/date";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -71,7 +72,7 @@ function StudentDashboard() {
                   </div>
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Calendar className="size-3.5" />
-                    <span>{cls?.startDate ? new Date(cls.startDate).toLocaleDateString() : "—"}</span>
+                    <span>{formatDateOnly(cls?.startDate)}</span>
                   </div>
                 </div>
 

@@ -35,6 +35,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { isSafeUrl } from "@/lib/url";
 import { Trash2, Upload, FileText, Video, Link as LinkIcon, Presentation, ChevronDown, ChevronRight, ArrowLeft, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -165,9 +166,11 @@ function InstructorClassPage() {
                       {mat.materialType !== "link" && (
                         <QuickDownloadButton url={mat.fileUrl} />
                       )}
-                      <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer">
-                        <Button variant="ghost" size="sm">View</Button>
-                      </a>
+                      {isSafeUrl(mat.fileUrl) && (
+                        <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer">
+                          <Button variant="ghost" size="sm">View</Button>
+                        </a>
+                      )}
                       <Button variant="ghost" size="icon-sm" onClick={() => setDeleteMaterialId(mat.id)}>
                         <Trash2 className="size-3" />
                       </Button>

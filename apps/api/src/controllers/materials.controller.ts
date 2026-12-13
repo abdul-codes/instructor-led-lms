@@ -2,6 +2,7 @@ import { eq, and, asc } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db/index.js";
 import { classes, courseMaterials } from "../db/schema.js";
+import { httpUrlSchema } from "../lib/url.js";
 import type { Request, Response } from "express";
 
 // NOTE: uploadedBy is NOT accepted from the client — it is forced from the
@@ -9,7 +10,7 @@ import type { Request, Response } from "express";
 const materialSchema = z.object({
   weekNumber: z.number().int().positive(),
   title: z.string().min(1),
-  fileUrl: z.string().url(),
+  fileUrl: httpUrlSchema,
   materialType: z.enum(["pdf", "video", "slide", "document", "link"]),
 });
 

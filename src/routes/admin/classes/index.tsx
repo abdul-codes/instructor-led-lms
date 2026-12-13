@@ -4,6 +4,7 @@ import { useClasses } from "@/hooks/useClasses";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatDateOnly } from "@/lib/date";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,7 +42,7 @@ function ClassesPage() {
         </Link>
       ),
     },
-    { key: "startDate", header: "Start Date", render: (row) => new Date(row.startDate).toLocaleDateString() },
+    { key: "startDate", header: "Start Date", render: (row) => formatDateOnly(row.startDate) },
     { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",

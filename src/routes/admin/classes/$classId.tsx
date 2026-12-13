@@ -7,6 +7,7 @@ import { useProfiles } from "@/hooks/useProfiles";
 import { useModules } from "@/hooks/useModules";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatDateOnly } from "@/lib/date";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -65,7 +66,7 @@ function AdminClassDetailPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
                 <Users className="size-5" />
               </div>
               <div>
@@ -78,7 +79,7 @@ function AdminClassDetailPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300">
                 <BookOpen className="size-5" />
               </div>
               <div>
@@ -91,7 +92,7 @@ function AdminClassDetailPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
                 <StatusBadge status={classItem.status} className="text-sm px-3 py-1" />
               </div>
               <div>
@@ -122,7 +123,7 @@ function AdminClassDetailPage() {
                       <div>
                         <p className="text-sm font-medium">Start Date</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(classItem.startDate).toLocaleDateString("en-US", {
+                          {formatDateOnly(classItem.startDate, {
                             weekday: "long",
                             year: "numeric",
                             month: "long",

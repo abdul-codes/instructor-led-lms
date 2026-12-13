@@ -33,6 +33,7 @@ import {
   Link2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isSafeUrl } from "@/lib/url";
 
 SyntaxHighlighter.registerLanguage("javascript", prismJs);
 SyntaxHighlighter.registerLanguage("typescript", prismTs);
@@ -299,19 +300,21 @@ function FileDownloadCard({
   const isArchive = ARCHIVE_EXTS.has(ext);
   const Icon = isArchive ? FileArchive : FileText;
   const { downloading, download } = useDownloadFile();
+  const safe = isSafeUrl(url);
 
   function triggerDownload() {
-    if (downloading) return;
+    if (downloading || !safe) return;
     void download(url, fileName);
   }
 
   return (
     <div className="overflow-hidden rounded-lg border transition-colors hover:border-primary/40">
       <a
-        href={url}
-        target="_blank"
+        href={safe ? url : undefined}
+        target={safe ? "_blank" : undefined}
         rel="noopener noreferrer"
-        title={`Open ${fileName} in a new tab`}
+        title={safe ? `Open ${fileName} in a new tab` : "This file link is not valid"}
+        aria-disabled={!safe}
         className="flex items-center gap-4 bg-muted/40 p-5"
       >
         <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -326,7 +329,7 @@ function FileDownloadCard({
               </Badge>
             )}
             <span className="text-xs text-muted-foreground">
-              Click to open in a new tab
+              {safe ? "Click to open in a new tab" : "Link unavailable"}
             </span>
           </div>
         </div>
@@ -369,6 +372,10 @@ export function QuickDownloadButton({
 }) {
   const { downloading, download } = useDownloadFile();
   const name = fileName ?? getFileName(url);
+  const safe = isSafeUrl(url);
+
+  // Quick download is an icon button; hide it entirely for invalid links.
+  if (!safe) return null;
 
   function trigger() {
     if (downloading) return;
@@ -415,24 +422,27 @@ export function FileActions({
   primary?: boolean;
 }) {
   const { downloading, download } = useDownloadFile();
+  const safe = isSafeUrl(url);
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Button
         variant={primary ? "default" : "outline"}
         className="w-full flex-1"
-        disabled={downloading}
+        disabled={downloading || !safe}
         onClick={() => void download(url, fileName)}
       >
         {downloading ? <Spinner className="size-4" /> : <Download className="size-4" />}
         {downloading ? "Downloading..." : "Download"}
       </Button>
-      <a href={url} target="_blank" rel="noopener noreferrer" className="flex-1">
-        <Button variant="outline" className="w-full">
-          <ExternalLink className="size-4" />
-          Open in new tab
-        </Button>
-      </a>
+      {safe && (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="flex-1">
+          <Button variant="outline" className="w-full">
+            <ExternalLink className="size-4" />
+            Open in new tab
+          </Button>
+        </a>
+      )}
     </div>
   );
 }
@@ -451,6 +461,20 @@ export function LessonContentViewer({ lesson }: { lesson: LessonContent }) {
   const url = lesson.contentUrl ?? "";
   const fileName = url ? getFileName(url) : "";
   const ext = url ? getFileExtension(url) : "";
+
+  // Never render a stored URL into an <a>, <iframe>, or media src unless it is
+  // http(s). Plain text lessons have no URL and are always fine.
+  if (kind !== "text" && !isSafeUrl(url)) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
+        <Link2 className="size-8 text-muted-foreground/40" />
+        <p className="text-sm font-medium">Content unavailable</p>
+        <p className="text-xs text-muted-foreground">
+          This lesson's link is missing or not valid.
+        </p>
+      </div>
+    );
+  }
 
   switch (kind) {
     case "text":

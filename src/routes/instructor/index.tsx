@@ -6,6 +6,7 @@ import { useCenters } from "@/hooks/useCenters";
 import { useEnrollments } from "@/hooks/useEnrollments";
 import { useProfiles } from "@/hooks/useProfiles";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatDateOnly } from "@/lib/date";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -82,7 +83,7 @@ function InstructorDashboard() {
 
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Start Date</span>
-                    <span className="font-medium">{new Date(cls.startDate).toLocaleDateString()}</span>
+                    <span className="font-medium">{formatDateOnly(cls.startDate)}</span>
                   </div>
 
                   <Button variant="outline" size="sm" className="w-full" render={<Link to="/instructor/classes/$classId" params={{ classId: cls.id }} />}>

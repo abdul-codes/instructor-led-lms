@@ -2,12 +2,13 @@ import { eq, asc } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db/index.js";
 import { lessons, modules } from "../db/schema.js";
+import { httpUrlSchema } from "../lib/url.js";
 import type { Request, Response } from "express";
 
 const lessonSchema = z.object({
   title: z.string().min(1),
   contentType: z.enum(["video", "doc", "slide", "link", "text", "code"]),
-  contentUrl: z.string().nullable().optional(),
+  contentUrl: httpUrlSchema.nullable().optional(),
   contentBody: z.string().nullable().optional(),
   weekNumber: z.number().int().positive(),
   sequenceOrder: z.number().int().nonnegative(),
