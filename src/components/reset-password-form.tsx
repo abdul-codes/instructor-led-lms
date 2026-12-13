@@ -72,8 +72,8 @@ export function ResetPasswordForm({
             </div>
 
             <div className="flex flex-col items-center text-center gap-5">
-              <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50">
-                <CheckCircle2 className="size-7 text-emerald-600" />
+              <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-500/10">
+                <CheckCircle2 className="size-7 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold">Password updated</h1>

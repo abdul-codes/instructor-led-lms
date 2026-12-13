@@ -30,8 +30,8 @@ function AdminDashboard() {
       description: "Training centers",
       icon: Building2,
       href: "/admin/centers",
-      color: "text-blue-600 bg-blue-50",
-      ringColor: "ring-blue-100",
+      color: "text-blue-600 bg-blue-50 dark:text-blue-300 dark:bg-blue-500/10",
+      ringColor: "ring-blue-100 dark:ring-blue-500/20",
     },
     {
       title: "Courses",
@@ -39,8 +39,8 @@ function AdminDashboard() {
       description: `${publishedCourses} published`,
       icon: BookOpen,
       href: "/admin/courses",
-      color: "text-violet-600 bg-violet-50",
-      ringColor: "ring-violet-100",
+      color: "text-violet-600 bg-violet-50 dark:text-violet-300 dark:bg-violet-500/10",
+      ringColor: "ring-violet-100 dark:ring-violet-500/20",
     },
     {
       title: "Classes",
@@ -48,8 +48,8 @@ function AdminDashboard() {
       description: `${activeClasses} active`,
       icon: GraduationCap,
       href: "/admin/classes",
-      color: "text-emerald-600 bg-emerald-50",
-      ringColor: "ring-emerald-100",
+      color: "text-emerald-600 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/10",
+      ringColor: "ring-emerald-100 dark:ring-emerald-500/20",
     },
     {
       title: "Students",
@@ -57,8 +57,8 @@ function AdminDashboard() {
       description: "Enrolled students",
       icon: Users,
       href: "/admin/users",
-      color: "text-amber-600 bg-amber-50",
-      ringColor: "ring-amber-100",
+      color: "text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/10",
+      ringColor: "ring-amber-100 dark:ring-amber-500/20",
     },
   ];
 
@@ -136,7 +136,7 @@ function AdminDashboard() {
             <div className="space-y-3">
               {(centers?.length ?? 0) === 0 && (
                 <Link to="/admin/centers" className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
-                  <div className="flex size-8 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+                  <div className="flex size-8 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
                     <Building2 className="size-4" />
                   </div>
                   <div>
@@ -147,7 +147,7 @@ function AdminDashboard() {
               )}
               {(courses?.length ?? 0) === 0 && (centers?.length ?? 0) > 0 && (
                 <Link to="/admin/courses" className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
-                  <div className="flex size-8 items-center justify-center rounded-md bg-violet-50 text-violet-600">
+                  <div className="flex size-8 items-center justify-center rounded-md bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300">
                     <BookOpen className="size-4" />
                   </div>
                   <div>
@@ -158,7 +158,7 @@ function AdminDashboard() {
               )}
               {(centers?.length ?? 0) > 0 && (courses?.length ?? 0) > 0 && (classes?.length ?? 0) === 0 && (
                 <Link to="/admin/classes" className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
-                  <div className="flex size-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
+                  <div className="flex size-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
                     <GraduationCap className="size-4" />
                   </div>
                   <div>
